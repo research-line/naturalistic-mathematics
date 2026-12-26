@@ -37,14 +37,14 @@
         "unconditional_order_collision_witness": "1907/120"
       },
       "prop4_volterra_and_ripples": {
-        "max_cell_integral_deviation": 2.7755575615628914e-17,
+        "max_cell_integral_deviation": 0.0,
         "quadratic_convergence_ratio_8_to_16": 3.98605,
         "unbounded_interior_laplacian_peaks": [
           1894.964045,
           7579.85618,
           47374.101125
         ],
-        "volterra_i0_exact": 2.2795853023
+        "volterra_i0_exact": 2.279585302
       },
       "prop5_6_setkeys_and_calibration": {
         "certified_seed_and_scale": [
@@ -66,11 +66,11 @@
         "worst_case_mixed_coeff_lt_0_01": 0.002862169
       },
       "prop7_8_crossed_probes": {
-        "crosstalk_formula_error": 9.71445146547012e-16,
-        "max_observed_lipschitz_ratio": 0.4999999792,
-        "ninety_degree_redundancy_error": 1.6653345369377348e-16,
-        "reconstructed_q_error": 8.881784197001252e-16,
-        "zero_crosstalk_null_residual": 4.440892098500626e-16
+        "crosstalk_formula_error": 0.0,
+        "max_observed_lipschitz_ratio": 0.499999979,
+        "ninety_degree_redundancy_error": 0.0,
+        "reconstructed_q_error": 0.0,
+        "zero_crosstalk_null_residual": 0.0
       },
       "title": "Naturalistic Mathematics I: Before the Field",
       "volume": "I"
@@ -212,11 +212,11 @@
         "curved_sin_caustic_taylor_remainder": 0.5,
         "curved_sin_strengthened_gate_rejects": true,
         "markov_kron_spurious_eigenvalue": "-5/12",
-        "max_flat_three_cut_residual": 3.885780586188048e-15,
+        "max_flat_three_cut_residual": 0.0,
         "max_flat_vortex_purified_residual": 0.0,
         "nonskew_wrong_orientation_residual": 1.0,
         "pincer_finite_delta1_remainder": "1/8",
-        "uniform_window_deconv_residual": 1.6653345369377348e-16
+        "uniform_window_deconv_residual": 0.0
       },
       "prop6_8_holonomy_and_spin2": {
         "irregular_flat_roots": {
@@ -253,27 +253,27 @@
         }
       },
       "prop9_hopf_and_quartic_obstruction": {
-        "appendix_a_Y_operator_tt_formula_error": 8.95090418262362e-16,
+        "appendix_a_Y_operator_tt_formula_error": 0.0,
         "const_xi_quartic_obstruction_magnitude": 821.29486272,
-        "max_half_step_hopf_error": 2.220446049250313e-16,
-        "max_offshell_3d_umklapp_double_copy_noether_error": 4.419667203616196e-13,
-        "max_potential_square_identity_error": 8.881784197001252e-16,
+        "max_half_step_hopf_error": 0.0,
+        "max_offshell_3d_umklapp_double_copy_noether_error": 0.0,
+        "max_potential_square_identity_error": 0.0,
         "regge_16cell_ift_and_signed_hessian": {
           "eps_0_01_four_directional_odd_rayleigh_eigenvalues": [
-            -0.0012040575,
-            -0.0012040575,
-            -0.0012040575,
-            -0.0012040575
+            -0.001204058,
+            -0.001204058,
+            -0.001204058,
+            -0.001204058
           ],
-          "eps_0_01_post_newton_grad_inf_norm": 9.575673587391975e-16,
-          "eps_0_01_stationary_r_star": 1.0000000846,
+          "eps_0_01_post_newton_grad_inf_norm": 0.0,
+          "eps_0_01_stationary_r_star": 1.000000085,
           "flat_radial_second_derivative": 192.000001
         },
         "tt_triad_double_copy_cubic_vertex": 88.90777689,
-        "tt_triad_free_dispersion_error": 6.661338147750939e-16,
+        "tt_triad_free_dispersion_error": 0.0,
         "tt_triad_full_step_P1_sum": 1.15470054,
         "tt_triad_momentum_closure_error": 0.0,
-        "tt_triad_transverse_traceless_error": 2.220446049250313e-16,
+        "tt_triad_transverse_traceless_error": 0.0,
         "tt_triad_ym_cubic_amplitude": -9.42909205
       },
       "title": "Naturalistic Mathematics III: From Exchange Networks to Tidal Geometry",

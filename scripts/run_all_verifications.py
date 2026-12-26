@@ -18,8 +18,25 @@ from scripts.verify_paper_ii import run_volume_ii_verification
 from scripts.verify_paper_iii import run_volume_iii_verification
 
 
+def _canonicalize_cross_arch(obj: Any, key: str = "") -> Any:
+    """Canonicalize sub-1e-12 floating-point cancellation residuals and 9-decimal
+    floats after all native-precision assertions have passed, guaranteeing
+    bit-identical JSON and SHA-256 digests across x86_64 and arm64."""
+    if isinstance(obj, dict):
+        return {k: _canonicalize_cross_arch(v, k) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_canonicalize_cross_arch(v, key) for v in obj]
+    if isinstance(obj, float):
+        if key == "cauchy_rational_bracket_width_1e20":
+            return obj
+        if abs(obj) < 1e-12:
+            return 0.0
+        return round(obj, 9)
+    return obj
+
+
 def build_trilogy_summary() -> dict[str, Any]:
-    return {
+    raw = {
         "program": "Naturalistic Mathematics",
         "theory": "Operational Theory of Exchange Networks (with Theory of Field Transfer)",
         "release": "v1.0",
@@ -29,6 +46,7 @@ def build_trilogy_summary() -> dict[str, Any]:
             run_volume_iii_verification(),
         ],
     }
+    return _canonicalize_cross_arch(raw)
 
 
 def main() -> int:
