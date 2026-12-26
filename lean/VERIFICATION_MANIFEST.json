@@ -1,0 +1,246 @@
+{
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "packages": [
+    {
+      "package": "VdfPaperI",
+      "proof_relpath": "lean/ResearchProofs/Projects/VdfPaperI/Proof.lean",
+      "proof_sha256": "ae42ccb633d9d2180145bba91cf4ee99ed64bd5429597490983d6dc45db1a48c",
+      "spec_relpath": "lean/ResearchProofs/Projects/VdfPaperI/Spec.lean",
+      "spec_sha256": "d27d94be013415475a14dbc265a15abf88d5fd4562c01a76761fc1a63881c12c"
+    },
+    {
+      "package": "VdfPaperII",
+      "proof_relpath": "lean/ResearchProofs/Projects/VdfPaperII/Proof.lean",
+      "proof_sha256": "0333c3f1d366634d4f086c0e5aabae39a3e18a978809ca282ef31f927dc104a5",
+      "spec_relpath": "lean/ResearchProofs/Projects/VdfPaperII/Spec.lean",
+      "spec_sha256": "65bd7c4c4f2915d8257e381b0dbc3e7333bf5f77983e3a2e2929437ea431584c"
+    },
+    {
+      "package": "VdfPaperIII",
+      "proof_relpath": "lean/ResearchProofs/Projects/VdfPaperIII/Proof.lean",
+      "proof_sha256": "0f1600428a98000ed59b7d254c6d7d47e6fb8bba5a33db820a2ce42fa7cb2ebb",
+      "spec_relpath": "lean/ResearchProofs/Projects/VdfPaperIII/Spec.lean",
+      "spec_sha256": "a65584039b06a29572a7cd979462ab2d79a0af6a900251a501d1d42f03316143"
+    }
+  ],
+  "schema": "naturalistic-mathematics.lean-verification-manifest.v1",
+  "theorems": [
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperI.Proof",
+      "project": "vdf-paper-i",
+      "proof_sha256": "ae42ccb633d9d2180145bba91cf4ee99ed64bd5429597490983d6dc45db1a48c",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "d27d94be013415475a14dbc265a15abf88d5fd4562c01a76761fc1a63881c12c",
+      "theorem": "ResearchProofs.Projects.VdfPaperI.vdf_I_bilateral_rank_one_factorization",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T05:29:45Z"
+    },
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperI.Proof",
+      "project": "vdf-paper-i",
+      "proof_sha256": "ae42ccb633d9d2180145bba91cf4ee99ed64bd5429597490983d6dc45db1a48c",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "d27d94be013415475a14dbc265a15abf88d5fd4562c01a76761fc1a63881c12c",
+      "theorem": "ResearchProofs.Projects.VdfPaperI.vdf_I_crossed_probe_inversion_and_crosstalk_null",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T05:32:53Z"
+    },
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperI.Proof",
+      "project": "vdf-paper-i",
+      "proof_sha256": "ae42ccb633d9d2180145bba91cf4ee99ed64bd5429597490983d6dc45db1a48c",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "d27d94be013415475a14dbc265a15abf88d5fd4562c01a76761fc1a63881c12c",
+      "theorem": "ResearchProofs.Projects.VdfPaperI.vdf_I_four_switch_b1_sharp_separation",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T05:31:43Z"
+    },
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperI.Proof",
+      "project": "vdf-paper-i",
+      "proof_sha256": "ae42ccb633d9d2180145bba91cf4ee99ed64bd5429597490983d6dc45db1a48c",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "d27d94be013415475a14dbc265a15abf88d5fd4562c01a76761fc1a63881c12c",
+      "theorem": "ResearchProofs.Projects.VdfPaperI.vdf_I_setkey_product_bijection_and_covering_counterwitness",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T05:30:42Z"
+    },
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperII.Proof",
+      "project": "vdf-paper-ii",
+      "proof_sha256": "0333c3f1d366634d4f086c0e5aabae39a3e18a978809ca282ef31f927dc104a5",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "65bd7c4c4f2915d8257e381b0dbc3e7333bf5f77983e3a2e2929437ea431584c",
+      "theorem": "ResearchProofs.Projects.VdfPaperII.vdf_II_eberhard_loss_hyperbola_and_half_efficiency_wall",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T05:35:29Z"
+    },
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperII.Proof",
+      "project": "vdf-paper-ii",
+      "proof_sha256": "0333c3f1d366634d4f086c0e5aabae39a3e18a978809ca282ef31f927dc104a5",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "65bd7c4c4f2915d8257e381b0dbc3e7333bf5f77983e3a2e2929437ea431584c",
+      "theorem": "ResearchProofs.Projects.VdfPaperII.vdf_II_subtractive_ladder_and_darboux_planck_universality",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T05:35:54Z"
+    },
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperII.Proof",
+      "project": "vdf-paper-ii",
+      "proof_sha256": "0333c3f1d366634d4f086c0e5aabae39a3e18a978809ca282ef31f927dc104a5",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "65bd7c4c4f2915d8257e381b0dbc3e7333bf5f77983e3a2e2929437ea431584c",
+      "theorem": "ResearchProofs.Projects.VdfPaperII.vdf_II_token_counterwitness_and_ghz_parity_contradiction",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T05:35:01Z"
+    },
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperII.Proof",
+      "project": "vdf-paper-ii",
+      "proof_sha256": "0333c3f1d366634d4f086c0e5aabae39a3e18a978809ca282ef31f927dc104a5",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "65bd7c4c4f2915d8257e381b0dbc3e7333bf5f77983e3a2e2929437ea431584c",
+      "theorem": "ResearchProofs.Projects.VdfPaperII.vdf_II_von_mangoldt_clock_quotient_and_rook_counterwitness",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T05:33:37Z"
+    },
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperIII.Proof",
+      "project": "vdf-paper-iii",
+      "proof_sha256": "0f1600428a98000ed59b7d254c6d7d47e6fb8bba5a33db820a2ce42fa7cb2ebb",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "a65584039b06a29572a7cd979462ab2d79a0af6a900251a501d1d42f03316143",
+      "theorem": "ResearchProofs.Projects.VdfPaperIII.vdf_III_single_shell_cubic_isotropy_impossibility_and_two_shell_cure",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T05:39:09Z"
+    },
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperIII.Proof",
+      "project": "vdf-paper-iii",
+      "proof_sha256": "0f1600428a98000ed59b7d254c6d7d47e6fb8bba5a33db820a2ce42fa7cb2ebb",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "a65584039b06a29572a7cd979462ab2d79a0af6a900251a501d1d42f03316143",
+      "theorem": "ResearchProofs.Projects.VdfPaperIII.vdf_III_spin2_dimension_selection_and_dewitt_trace_stability",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T05:37:57Z"
+    },
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperIII.Proof",
+      "project": "vdf-paper-iii",
+      "proof_sha256": "0f1600428a98000ed59b7d254c6d7d47e6fb8bba5a33db820a2ce42fa7cb2ebb",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "a65584039b06a29572a7cd979462ab2d79a0af6a900251a501d1d42f03316143",
+      "theorem": "ResearchProofs.Projects.VdfPaperIII.vdf_III_staggered_hopf_coalgebra_potential_square_and_laurent_jacobi_nogo",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T05:40:17Z"
+    },
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperIII.Proof",
+      "project": "vdf-paper-iii",
+      "proof_sha256": "0f1600428a98000ed59b7d254c6d7d47e6fb8bba5a33db820a2ce42fa7cb2ebb",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "a65584039b06a29572a7cd979462ab2d79a0af6a900251a501d1d42f03316143",
+      "theorem": "ResearchProofs.Projects.VdfPaperIII.vdf_III_three_cut_schur_pincer_and_window_deconvolution",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T05:36:58Z"
+    }
+  ]
+}

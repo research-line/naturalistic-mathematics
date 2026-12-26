@@ -1,0 +1,14 @@
+# Naturalistic Mathematics — Operational Theory of Exchange Networks
+
+> Companion reproducible verification repository for the research trilogy *Naturalistic Mathematics I–III* (with Theory of Field Transfer), containing pure-stdlib Python verification scripts, Lean 4 / Mathlib4 formal specifications and kernel-checked proofs (12 theorems, `leanprover/lean4:v4.36.0`, Mathlib `fc4f59e5`), and curated terminal proof sheets.
+
+## Quick Entry Points for Humans and LLMs
+
+- `README.md` / `README_de.md`: Trilogy overview, Zenodo DOIs, and reproduction commands.
+- `scripts/run_all_verifications.py`: Deterministic verification runner across Volumes I, II, and III (writes `results/trilogy_verification_summary.json` and verifies SHA-256).
+- `scripts/verify_paper_i.py`: Volume I (*Before the Field*: bilateral null tests, sharp 4-switch B1 threshold 24 vs. 26, midpoint Volterra O(N^-2) convergence, 5-state set-key covering counterwitness, 7-reference calibration, and 45-deg / 22.5-deg crossed-probe drift & crosstalk gate).
+- `scripts/verify_paper_ii.py`: Volume II (*Fields, Light, and the Quantum Threshold*: von Mangoldt clock quotient, K_4 box K_4 rook counterwitness, empty-wave + binary token vs. 3-mode GHZ contradiction, Wigner Sheppard bound vs. Fock parity, Eberhard loss hyperbola 1/eta_A + 1/eta_B < 3, 4-rung quantization bridge, and 3-ensemble UV entropy / thermal Helstrom horizon).
+- `scripts/verify_paper_iii.py`: Volume III (*From Exchange Networks to Tidal Geometry*: macroscopic 3-cut Schur residual, 3:1 free/clamped pincer, -5/12 Markov-Kron spurious eigenvalue, uniform 3-cut detector-window deconvolution, irregular m >= 5 resistance holonomy, staggered Yee-Kroner Spin-2 dimension selection gamma_lat = 1/(d-2) = 1 iff d = 3, 2:1 SC+FCC isotropy, and half-step staggered Hopf coalgebra vs. quartic obstruction).
+- `lean/`: Frozen `Spec.lean` and `Proof.lean` modules (`ResearchProofs.Projects.VdfPaperI..III`), `lakefile.toml`, `lean-toolchain`, and `VERIFICATION_MANIFEST.json`.
+- `supplementary/proof-notes/`: Six curated terminal proof sheets (`PS-I-01` through `PS-III-02`).
+- `tests/test_results.py`: Automated pytest regression, SHA-256 fixture check, Lean hash check, and hygiene audit.

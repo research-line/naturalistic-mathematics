@@ -1,0 +1,78 @@
+# Naturalistische Mathematik — Operative Theorie der Austauschnetze
+
+> English version: [README.md](README.md) · Maschinenlesbarer Index: [llms.txt](llms.txt)
+
+Begleitendes Reproduzierbarkeits- und Verifikations-Repository zur Forschungstrilogie **Naturalistische Mathematik I–III** (*Operative Theorie der Austauschnetze*, mit *Theorie der Feldübertragung* für Ausbreitung und Kanalkopplung).
+
+*Naturalistische Mathematik* verändert weder die klassische Logik noch ZFC, sondern untersucht streng mathematisch, welche Teilstrukturen durch endliche Eingriffe, erhaltene Austauschprozesse und driftkalibrierte Messungen operativ realisiert und eindeutig identifizierbar sind, bevor kontinuierliche Hintergrundmannigfaltigkeiten oder Feldgleichungen vorausgesetzt werden.
+
+---
+
+## Bände der Trilogie (v1.0)
+
+| Band | Titel | Kernergebnisse & strukturelle Grenzen | Preprint (Zenodo) |
+|---|---|---|---|
+| **Band I** | *Vor dem Feld: Operative Unterscheidbarkeit, endliche Eingriffsgesetze und Kalibrierungsschranken vor einer Feldannahme* | Beidseitige Nulltests ($\operatorname{Rang}\le 1$), scharfe 4-Schalter-B1-Schwelle ($24$ gg. $26$) & $2(k-1)^2$ lokale Umformungen, Volterra-Mittelpunktgrenzwert $O(n^{-2})$ gg. zellblinde Kreuzwellen, überdeckende Setztasten, 7-Referenzen-Kalibrierungsschranke sowie $45^\circ$/$22{,}5^\circ$-Sonden-Drift- & Übersprechgate (`8` Propositionen, `4` Lean-4-Theoreme). | Zenodo v1.0 *(DOI wird bei Release eingetragen)* |
+| **Band II** | *Felder, Licht und Quantenschwelle: Nichtklassische Korrelationen, Vier-Stufen-Quantisierungsbrücke und operativer Kausalhorizont* | Zyklischer von-Mangoldt-Taktquotient $\Lambda(n)$, Turmgraph-Gegenzeuge $K_4\square K_4$, Leerwelle+Token gg. Bell/GHZ-Ausschluss, lückenlose Energiefasern & Wigner-Quadratursperre, Eberhard-Verlusthyperbel $\eta_A^{-1}+\eta_B^{-1}<3$, bedingte 4-Stufen-Brücke zu $\mathbb{N}_0\hbar\omega$ sowie 3-Ensemble-UV-Entropie / thermischer Helstrom-Horizont (`8` Propositionen, `4` Lean-4-Theoreme). | Zenodo v1.0 *(DOI wird bei Release eingetragen)* |
+| **Band III** | *Vom Austauschnetz zur Gezeitengeometrie: Makroskopische Drei-Schnitt-Zertifikate, Kohärenzbrechung und strukturelle Grenzen emergenter Gravitation* | Scherungsblindheit reiner Flächenuhren, 4-Kanal-Gegentaktbrücke, restfreies 3-Schnitt-Schur-Residuum, $3{:}1$-Klemmzange & $-5/12$-Kron-Warnung, gleichmäßige 3-Schnitt-Fensterentfaltung, Fermat-Teilkanalbrechung, unregelmäßige $m\ge 5$-Flachheitsskala, versetzter Yee--Kröner-Spin-2-Dimensionssatz $\gamma_{\mathrm{lat}}(v)\equiv 1/(d-2)$ ($=1\iff d=3$) sowie $O(\kappa^1)$-Double-Copy gg. $O(\kappa^2)$-Laurent--Weinberg-Mauer (`9` Propositionen, `4` Lean-4-Theoreme). | Zenodo v1.0 *(DOI wird bei Release eingetragen)* |
+
+---
+
+## Architektur der Trilogie und Verifikationssuite
+
+```mermaid
+flowchart LR
+  P1["Band I: Vor dem Feld (8 Props, 4 Lean-Theoreme)"] --> P2["Band II: Quantenschwelle (8 Props, 4 Lean-Theoreme)"]
+  P1 --> P3["Band III: Gezeitengeometrie & Spin-2 (9 Props, 4 Lean-Theoreme)"]
+  P2 --> P3
+  S1["scripts/verify_paper_i..iii.py (Reine Python-Stdlib)"] --> T1["tests/test_results.py (SHA-256-Fixture-Gate)"]
+  L1["lean/ResearchProofs/Projects/VdfPaperI..III (Spec + Proof)"] --> K1["leanchecker Kernel-Replay (0 sorry, Standard-Axiome)"]
+```
+
+---
+
+## Inhalt des Repositories
+
+- `scripts/` — Deterministische Python-Verifikationsskripte auf Basis der reinen Standardbibliothek (`verify_paper_i.py`, `verify_paper_ii.py`, `verify_paper_iii.py`, `run_all_verifications.py`) zur Reproduktion der algebraischen Zeugen, Gegenmodelle und numerischen Prüfwerte der Bände I–III.
+- `tests/` — Automatisierte `pytest`-Suite (`test_results.py`) mit SHA-256-Ergebnisabgleich (`tests/fixtures/trilogy_verification_summary.sha256`), Prüfung der eingefrorenen Lean-4-Prüfsummen (`Spec.lean` / `Proof.lean`), `sorry`-/Axiom-Quellcodehygiene und Repository-Prüfung.
+- `lean/` — Vollständige formale Verifikation von 12 Kernsätzen in Lean 4 (`leanprover/lean4:v4.36.0`) und Mathlib4 (`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`) unter strikter Trennung von Spezifikation (`Spec.lean`) und Beweis (`Proof.lean`), inklusive `VERIFICATION_MANIFEST.json`.
+- `supplementary/proof-notes/` — Sechs kuratierte, abgeschlossene Beweisblätter (`PS-I-01` bis `PS-III-02`) mit in sich geschlossenen Herleitungen und Gegenzeugen zu allen drei Bänden.
+- `RUN-VERIFICATION.bat` — Reiner ASCII-Starter für den lokalen Gesamtdurchlauf unter Windows.
+
+---
+
+## Schnelle Reproduktion
+
+### 1. Deterministische Python-Prüfung & Pytest-Gate
+
+Voraussetzung: Python `>= 3.10` (keine externen Laufzeitpakete erforderlich; `pytest` optional für Testsuite):
+
+```bash
+python -B -X utf8 scripts/run_all_verifications.py
+python -B -X utf8 -m pytest
+```
+
+### 2. Lean-4-Build & `leanchecker`-Kernel-Replay
+
+Voraussetzung: `elan` mit Toolchain `leanprover/lean4:v4.36.0`:
+
+```bash
+cd lean
+lake exe cache get
+lake build
+lake env leanchecker ResearchProofs.Projects.VdfPaperI.Proof
+lake env leanchecker ResearchProofs.Projects.VdfPaperII.Proof
+lake env leanchecker ResearchProofs.Projects.VdfPaperIII.Proof
+```
+
+Alle 12 Theoreme stützen sich ausschließlich auf die Standardaxiome von Lean (`propext`, `Classical.choice`, `Quot.sound`) — ohne `sorry`, ohne eigene `axiom`-Deklarationen und ohne `Lean.ofReduceBool` / `native_decide`.
+
+---
+
+## Lizenz & Herkunftsvermerk
+
+- **Code, Skripte & Lean-4-Formalisierungen:** MIT-Lizenz (`LICENSE`)
+- **Dokumentation & kuratierte Beweisblätter (`supplementary/proof-notes/`):** Creative Commons Attribution 4.0 International (`CC BY 4.0`)
+- **Autor:** Lukas Geiger (Unabhängiger Forscher, Bernau, Deutschland · ORCID: `0009-0005-7296-1534`)
+
+*Idee, Konzept & Abnahme: Geiger · Forschung, Formalisierung & Textassistenz: LLM-gestützt*
