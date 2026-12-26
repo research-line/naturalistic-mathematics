@@ -5,25 +5,29 @@
   "volumes": [
     {
       "prop1_bilateral_null_tests": {
-        "cycle4_diag_2_active": "0",
-        "cycle4_diag_3_active": "1/8",
+        "cycle4_return_2_active": "0",
+        "cycle4_return_3_active": "1/8",
         "one_sided_foil_passes_right_only": true,
         "rank1_passes_bilateral": true
       },
       "prop2_3_four_switch_threshold": {
-        "five_switch_matching_orders_verified": 2,
+        "constructive_local_rewrite_max_vs_bound_k5": [
+          10,
+          32
+        ],
+        "five_switch_equiv_orders_rewritten": 14,
         "four_switch_full_values": [
           24,
           26
         ],
         "four_switch_subsets_le3_identical": 15,
+        "interval_gate_statuses": [
+          "CERTIFIED_SEPARATED",
+          "OPEN/UNCERTIFIED"
+        ],
         "pair_witness_3_vs_2": [
           3,
           2
-        ],
-        "rewriting_bound_k5": [
-          10,
-          32
         ]
       },
       "prop4_volterra_and_ripples": {
@@ -37,11 +41,14 @@
         "volterra_i0_exact": 2.2795853023
       },
       "prop5_6_setkeys_and_calibration": {
-        "conformal_shift_scale_positive": true,
+        "embedded_7x2_all_mixed_6sets_verified": 77,
         "five_state_uncovered_transient": [
           4
         ],
-        "mixed_6_query_system_nonsingular": true
+        "full_24_left_null_quadric_sym6_rank": 20,
+        "full_24x9_rank_W_LR": 6,
+        "one_sided_6set_scaling_counterworld_verified": true,
+        "optional_full_972888_checked": 0
       },
       "prop7_8_crossed_probes": {
         "crosstalk_formula_error": 9.71445146547012e-16,
@@ -57,7 +64,7 @@
       "prop1_2_clocks_and_rook": {
         "mixed_composite_unit_ratios_up_to_36": 17,
         "prime_power_ratios_up_to_36": 18,
-        "rook_graph_common_neighbors": 2,
+        "rook_graph_common_neighbors_max": 2,
         "rook_graph_degree": 6,
         "rook_graph_disjoint_closed_ball_pairs": 0
       },
@@ -110,13 +117,74 @@
         "max_chsh_on_or_below_eberhard_hyperbola": 1.99997609
       },
       "prop8_uv_entropy_and_horizon": {
-        "N10_S_can_bits": 9.6806,
-        "N10_S_cut_bits": 7.1189,
-        "N10_S_micro_bits": 5.3923,
-        "N10_UV_bound_bits": 11.7025,
-        "thermal_horizon_bracket_nth_0_5": [
-          0.407446,
-          0.490744
+        "thermal_horizon_table3_rows": [
+          {
+            "chernoff_upper": 0.466322,
+            "n_th": 0.0,
+            "numerical_helstrom_ncut48": 0.370234,
+            "root_fidelity_lower": 0.370234
+          },
+          {
+            "chernoff_upper": 0.486858,
+            "n_th": 0.25,
+            "numerical_helstrom_ncut48": 0.406929,
+            "root_fidelity_lower": 0.393435
+          },
+          {
+            "chernoff_upper": 0.490744,
+            "n_th": 0.5,
+            "numerical_helstrom_ncut48": 0.422503,
+            "root_fidelity_lower": 0.407446
+          },
+          {
+            "chernoff_upper": 0.493075,
+            "n_th": 0.8,
+            "numerical_helstrom_ncut48": 0.433254,
+            "root_fidelity_lower": 0.418662
+          },
+          {
+            "chernoff_upper": 0.494784,
+            "n_th": 1.2,
+            "numerical_helstrom_ncut48": 0.442213,
+            "root_fidelity_lower": 0.42876
+          }
+        ],
+        "uv_entropy_table3_rows": [
+          {
+            "N": 1,
+            "S_can_bits": 2.4203,
+            "S_cut_bits": 1.0,
+            "S_micro_bits": 0.0,
+            "UV_bound_bits": 3.7007
+          },
+          {
+            "N": 5,
+            "S_can_bits": 6.4851,
+            "S_cut_bits": 4.2479,
+            "S_micro_bits": 2.8074,
+            "UV_bound_bits": 8.2749
+          },
+          {
+            "N": 10,
+            "S_can_bits": 9.6806,
+            "S_cut_bits": 7.1189,
+            "S_micro_bits": 5.3923,
+            "UV_bound_bits": 11.7025
+          },
+          {
+            "N": 50,
+            "S_can_bits": 23.5898,
+            "S_cut_bits": 20.3056,
+            "S_micro_bits": 17.6398,
+            "UV_bound_bits": 26.1676
+          },
+          {
+            "N": 100,
+            "S_can_bits": 34.1848,
+            "S_cut_bits": 30.6137,
+            "S_micro_bits": 27.5057,
+            "UV_bound_bits": 37.0066
+          }
         ]
       },
       "title": "Naturalistic Mathematics II: Fields, Light, and the Quantum Threshold",
@@ -127,7 +195,9 @@
         "center_only_deconv_bias_max": 0.04888488,
         "markov_kron_spurious_eigenvalue": "-5/12",
         "max_flat_three_cut_residual": 3.885780586188048e-15,
+        "max_flat_vortex_purified_residual": 0.0,
         "pincer_finite_delta1_remainder": "1/8",
+        "point_caustic_fails_reserve_gate": true,
         "uniform_window_deconv_residual": 1.6653345369377348e-16
       },
       "prop6_8_holonomy_and_spin2": {
@@ -165,10 +235,26 @@
         }
       },
       "prop9_hopf_and_quartic_obstruction": {
+        "appendix_a_Y_operator_tt_formula_error": 8.95090418262362e-16,
+        "const_xi_quartic_obstruction_magnitude": 821.29486272,
         "max_half_step_hopf_error": 2.220446049250313e-16,
         "max_potential_square_identity_error": 8.881784197001252e-16,
-        "normal_triad_group_velocity_residual": 0.35726559,
-        "umklapp_triad_group_velocity_residual": 6.92820323
+        "regge_16cell_ift_and_signed_hessian": {
+          "eps_0_01_four_signed_odd_eigenvalues": [
+            -0.0012040575,
+            -0.0012040575,
+            -0.0012040575,
+            -0.0012040575
+          ],
+          "eps_0_01_stationary_r_star": 1.0000000846,
+          "flat_radial_second_derivative": 192.000001
+        },
+        "tt_triad_double_copy_cubic_vertex": 88.90777689,
+        "tt_triad_free_dispersion_error": 6.661338147750939e-16,
+        "tt_triad_full_step_P1_sum": 1.15470054,
+        "tt_triad_momentum_closure_error": 0.0,
+        "tt_triad_transverse_traceless_error": 2.220446049250313e-16,
+        "tt_triad_ym_cubic_amplitude": -9.42909205
       },
       "title": "Naturalistic Mathematics III: From Exchange Networks to Tidal Geometry",
       "volume": "III"
