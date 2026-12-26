@@ -724,6 +724,7 @@ def _verify_offshell_3d_double_copy_noether(a_sp: float) -> float:
         ym_lhs = ym_factor_on_vectors(a1_v, a2_v, d_phi, p1, p2, p3, m_vec, frozenset())
         box1 = sum(eta[ro] * (q_sym(p1, ro) ** 2) for ro in range(d_spacetime))
         box2 = sum(eta[ro] * (q_sym(p2, ro) ** 2) for ro in range(d_spacetime))
+        box3 = sum(eta[ro] * (q_sym(p3, ro) ** 2) for ro in range(d_spacetime))
         div1 = sum(eta[ro] * q_sym(p1, ro) * a1_v[ro] for ro in range(d_spacetime))
         div2 = sum(eta[ro] * q_sym(p2, ro) * a2_v[ro] for ro in range(d_spacetime))
         m_a1 = [box1 * a1_v[mu] - q_sym(p1, mu) * div1 for mu in range(d_spacetime)]
@@ -732,7 +733,7 @@ def _verify_offshell_3d_double_copy_noether(a_sp: float) -> float:
             umklapp_sign(cell_set(mu), m_vec) * eta[mu] * (a_sym(p3, mu) * phi_s) * (a2_v[mu] * m_a1[mu] - a1_v[mu] * m_a2[mu])
             for mu in range(d_spacetime)
         )
-        if abs(box1) < 1e-2 or abs(box2) < 1e-2:
+        if abs(box1) < 1e-2 or abs(box2) < 1e-2 or abs(box3) < 1e-2:
             raise AssertionError(f"Expected strictly off-shell momenta in Umklapp {m_vec}")
         if abs(ym_lhs - ym_rhs) > 1e-12:
             raise AssertionError(f"Off-shell YM Ward identity failed in Umklapp {m_vec}: {abs(ym_lhs - ym_rhs)}")
@@ -824,7 +825,7 @@ def _verify_offshell_3d_double_copy_noether(a_sp: float) -> float:
                 abs(v_dc_nosign + v_ct_nosign + pair_terms_nosign),
             )
 
-    if max_noether_res > 1e-11 or min_wrong_umklapp_sign_res < 1.0:
+    if max_noether_res > 1e-11 or min_wrong_umklapp_sign_res <= 1.0:
         raise AssertionError(
             f"Full off-shell O(kappa^1) Spin-2 Noether identity / Umklapp negative control failed: "
             f"{max_noether_res} vs {min_wrong_umklapp_sign_res}"
