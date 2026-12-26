@@ -584,8 +584,12 @@ def verify_four_switch_threshold_and_rewriting() -> dict[str, Any]:
     if noisy_steps > bound_k5 or noisy_max_step_jump > e_cap:
         raise AssertionError("Noisy B1 rewrite exceeded step cap 4mE")
 
-    # 5. Real outward rational affine-interval propagation through denominators d_i(xi) & admissible orders
+    # 5. Real outward rational affine-interval propagation through denominators d_i(xi) & admissible orders:
+    # (a) Conditional separation when an externally certified complete order class is given;
+    # (b) Unconditional OPEN/UNCERTIFIED overlap across all 5! = 120 orders (plus exact 1907/120 collision witness);
+    # (c) Faint single-switch visibility where 0 enters denominator enclosure d_0(xi) -> fail-closed OPEN/UNCERTIFIED.
     equiv_candidates = [[0, 1, 2, 3, 4], [0, 3, 2, 1, 4], [4, 2, 1, 3, 0]]
+    all_120_orders = [list(p) for p in permutations(range(5))]
     y_obs_model_a = {
         sub: _b1_response(Fraction(1), d5, c5_equiv, ref_ord5, sub)
         for r in range(3)
@@ -606,8 +610,43 @@ def verify_four_switch_threshold_and_rewriting() -> dict[str, Any]:
         raise AssertionError("Expected CERTIFIED affine-interval enclosures for well-visible denominators")
     if not (bounds_a[0] <= true_full_a <= bounds_a[1] and bounds_b[0] <= true_full_b <= bounds_b[1]):
         raise AssertionError("True 5-switch response escaped outward affine-interval enclosure")
-    separated = (bounds_a[1] < bounds_b[0]) or (bounds_b[1] < bounds_a[0])
-    cert_status = "CERTIFIED_SEPARATED" if separated else "OPEN/UNCERTIFIED"
+    cond_separated = (bounds_a[1] < bounds_b[0]) or (bounds_b[1] < bounds_a[0])
+    cond_cert_status = (
+        "CERTIFIED_SEPARATED_GIVEN_ORDER_CLASS" if cond_separated else "OPEN/UNCERTIFIED"
+    )
+
+    # Unconditional hull over all 120 permutations when only scalar <=2-switch tables are given:
+    stat_a_all, bounds_a_all = _propagate_b1_affine_continuation(
+        y_obs_model_a, Fraction(1, 2000), all_120_orders
+    )
+    stat_b_all, bounds_b_all = _propagate_b1_affine_continuation(
+        y_obs_model_b, Fraction(1, 2000), all_120_orders
+    )
+    if not (
+        stat_a_all == "CERTIFIED"
+        and stat_b_all == "CERTIFIED"
+        and bounds_a_all is not None
+        and bounds_b_all is not None
+    ):
+        raise AssertionError("Expected CERTIFIED 120-order hulls for well-visible denominators")
+    uncond_separated = (bounds_a_all[1] < bounds_b_all[0]) or (bounds_b_all[1] < bounds_a_all[0])
+    uncond_cert_status = (
+        "CERTIFIED_SEPARATED_GIVEN_ORDER_CLASS" if uncond_separated else "OPEN/UNCERTIFIED"
+    )
+    # Exact collision regression witness within eps = 1/2000: perturbing y_{2,4} on Model A by +1/2160 < 1/2000
+    # makes order [3, 2, 4, 1, 0] match Model B on order [4, 2, 0, 3, 1] at 1907/120!
+    c5_a_pert = [row[:] for row in c5_equiv]
+    c5_a_pert[2][4] = c5_a_pert[4][2] = c5_equiv[2][4] + Fraction(1, 2160)
+    coll_a = _b1_response(Fraction(1), d5, c5_a_pert, [3, 2, 4, 1, 0], (0, 1, 2, 3, 4))
+    coll_b = _b1_response(Fraction(1), d5, c5_alt, [4, 2, 0, 3, 1], (0, 1, 2, 3, 4))
+    if not (
+        coll_a == Fraction(1907, 120)
+        and coll_b == Fraction(1907, 120)
+        and bounds_a_all[0] <= Fraction(1907, 120) <= bounds_a_all[1]
+        and bounds_b_all[0] <= Fraction(1907, 120) <= bounds_b_all[1]
+        and uncond_cert_status == "OPEN/UNCERTIFIED"
+    ):
+        raise AssertionError("Unconditional 120-order overlap & 1907/120 collision regression failed")
 
     # Faint single-switch visibility where 0 enters denominator enclosure d_0(xi) -> fail-closed OPEN/UNCERTIFIED
     d5_faint = [Fraction(1, 1000), Fraction(1), Fraction(1), Fraction(1), Fraction(1)]
@@ -619,8 +658,13 @@ def verify_four_switch_threshold_and_rewriting() -> dict[str, Any]:
     uncert_status, uncert_bounds = _propagate_b1_affine_continuation(
         y_obs_faint, Fraction(1, 500), equiv_candidates
     )
-    if not (cert_status == "CERTIFIED_SEPARATED" and uncert_status == "OPEN/UNCERTIFIED" and uncert_bounds is None):
-        raise AssertionError("Fail-closed outward affine-interval denominator gate failed")
+    if not (
+        cond_cert_status == "CERTIFIED_SEPARATED_GIVEN_ORDER_CLASS"
+        and uncond_cert_status == "OPEN/UNCERTIFIED"
+        and uncert_status == "OPEN/UNCERTIFIED"
+        and uncert_bounds is None
+    ):
+        raise AssertionError("Fail-closed outward affine-interval gate failed")
 
     return {
         "pair_witness_3_vs_2": [int(full3_a), int(full3_b)],
@@ -629,7 +673,8 @@ def verify_four_switch_threshold_and_rewriting() -> dict[str, Any]:
         "five_switch_equiv_orders_rewritten_step_invariant": equiv_orders_rewritten,
         "constructive_local_rewrite_max_vs_bound_k5": [max_observed_local_rewrites, bound_k5],
         "noisy_step_jump_le_4mE": [str(noisy_max_step_jump), str(e_cap)],
-        "interval_gate_statuses": [cert_status, uncert_status],
+        "interval_gate_statuses": [cond_cert_status, uncond_cert_status, uncert_status],
+        "unconditional_order_collision_witness": str(coll_a),
     }
 
 
@@ -811,19 +856,20 @@ def verify_setkey_covering_and_seven_references(full_972888: bool = False) -> di
 
     rank_lift_l = _rank_exact([list(z_rows[i]) for i in left_idx])
     rank_lift_r = _rank_exact([list(z_rows[j]) for j in right_idx])
-    w_lr_exact = [[mink_s(pts_p[i], pts_p[j]) for j in right_idx] for i in left_idx]
-    # Positive arbitrary gain witness g_i > 0 verifying rank(K_{LR}) == rank(W_{LR}) == 6
+    s_lr_exact = [[mink_s(pts_p[i], pts_p[j]) for j in right_idx] for i in left_idx]
+    # Note: raw Wightman matrix W_{LR} = (-g_i g_j / (4 pi^2 s_{ij})) has rank 9, whereas the
+    # transformed reciprocal kernel K_{LR} = (s_{ij} / (g_i g_j)) shares rank(S_{LR}) == 6 (Prop. I.6).
     gains_l = [Fraction(2 + (i % 5), 3) for i in left_idx]
     gains_r = [Fraction(3 + (j % 4), 2) for j in right_idx]
     k_lr_exact = [
-        [gains_l[idx_i] * w_lr_exact[idx_i][idx_j] * gains_r[idx_j] for idx_j in range(9)]
+        [s_lr_exact[idx_i][idx_j] / (gains_l[idx_i] * gains_r[idx_j]) for idx_j in range(9)]
         for idx_i in range(24)
     ]
-    rank_w_lr = _rank_exact(w_lr_exact)
+    rank_s_lr = _rank_exact(s_lr_exact)
     rank_k_lr = _rank_exact(k_lr_exact)
     sym6_cols = tuple(combinations_with_replacement(range(6), 2))
     rank_sym6 = _rank_exact([[z_rows[i][a] * z_rows[i][b] for a, b in sym6_cols] for i in left_idx])
-    if not (rank_lift_l == 6 and rank_lift_r == 6 and rank_w_lr == 6 and rank_k_lr == 6 and rank_sym6 == 20):
+    if not (rank_lift_l == 6 and rank_lift_r == 6 and rank_s_lr == 6 and rank_k_lr == 6 and rank_sym6 == 20):
         raise AssertionError("Certified 33-anchor rank conditions [6, 6], rank(K_LR)=6, Sym_6=20 failed")
 
     def verify_mixed_6set_exact(m_global: tuple[int, ...], check_all_cross_pairs: bool = False) -> Fraction:

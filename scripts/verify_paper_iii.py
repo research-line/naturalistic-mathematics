@@ -246,8 +246,39 @@ def verify_three_cut_schur_pincer_and_window() -> dict[str, Any]:
         raise AssertionError("Three-window-integrated affine point-caustic reserve gate failed")
 
     # Curved C^4 counterwitness J(u) = sin(u) * I_2 at u_0=0, Delta=pi, uniform window w=pi/2:
-    # (1/pi) int_{-pi/2}^{pi/2} sin^2(u_cut + s) ds = 1/2 for all three cuts u_cut in {-pi, 0, +pi}!
-    curved_sin_deconv_eig = 0.5  # G_0 = 0, yet G_0^{deconv} = 0.5 I_2 => delta_rem = 0.5 required
+    # Evaluate all three window averages numerically via composite Simpson integration + perturbation check.
+    w_sin = 0.5 * math.pi
+    delta_sin = math.pi
+    sigma_sin_sq = (w_sin * w_sin) / 3.0
+
+    def simpson_window_gram_sin(u_cut: float, n_sub: int = 200) -> list[list[float]]:
+        h_s = (2.0 * w_sin) / n_sub
+        acc = 0.0
+        for idx_s in range(n_sub + 1):
+            s_pt = -w_sin + idx_s * h_s
+            wt = 1.0 if (idx_s == 0 or idx_s == n_sub) else (4.0 if idx_s % 2 == 1 else 2.0)
+            val_s = math.sin(u_cut + s_pt)
+            acc += wt * (val_s * val_s)
+        avg = (acc * h_s / 3.0) / (2.0 * w_sin)
+        return [[avg, 0.0], [0.0, avg]]
+
+    gw_sin_m = _mat_add(simpson_window_gram_sin(-delta_sin), dg_m)
+    gw_sin_0 = _mat_add(simpson_window_gram_sin(0.0), dg_0)
+    gw_sin_p = _mat_add(simpson_window_gram_sin(delta_sin), dg_p)
+    c2_sin = [
+        [(gw_sin_p[i][j] - 2.0 * gw_sin_0[i][j] + gw_sin_m[i][j]) / (2.0 * delta_sin * delta_sin) for j in range(2)]
+        for i in range(2)
+    ]
+    g0_sin_deconv = _mat_add(gw_sin_0, c2_sin, -sigma_sin_sq)
+    eps_gw_sin = (1.0 + 2.0 * sigma_sin_sq / (delta_sin * delta_sin)) * eps_g
+    delta_rem_sin = 0.5
+    curved_sin_deconv_eig = round(_min_eig_sym2(simpson_window_gram_sin(0.0)), 12)
+    curved_sin_meas_eig = _min_eig_sym2(g0_sin_deconv)
+    # Without delta_rem, curved_sin_meas_eig (~0.5006) falsely exceeds eps_gw_sin; WITH delta_rem = 0.5,
+    # the strengthened reserve gate mu_m^{deconv} > eps_gw_sin + delta_rem properly rejects the caustic!
+    curved_sin_strengthened_gate_rejects = not (curved_sin_meas_eig > eps_gw_sin + delta_rem_sin)
+    if not (abs(curved_sin_deconv_eig - 0.5) < 1e-12 and curved_sin_strengthened_gate_rejects):
+        raise AssertionError("Curved sin(u)*I_2 three-window caustic reserve check failed")
 
     return {
         "max_flat_three_cut_residual": max_flat_res,
@@ -259,6 +290,7 @@ def verify_three_cut_schur_pincer_and_window() -> dict[str, Any]:
         "center_only_deconv_bias_max": round(center_bias_max, 8),
         "affine_caustic_fails_reserve_gate": caustic_fails_reserve_gate,
         "curved_sin_caustic_taylor_remainder": curved_sin_deconv_eig,
+        "curved_sin_strengthened_gate_rejects": curved_sin_strengthened_gate_rejects,
     }
 
 
@@ -646,10 +678,30 @@ def _verify_offshell_3d_double_copy_noether(a_sp: float) -> float:
         ]
 
     max_noether_res = 0.0
+    min_wrong_umklapp_sign_res = float("inf")
     for m_vec in ((0, 0, 0), (1, 0, 0), (1, -1, 1)):
-        p1_sp = [rng.uniform(-2.2, 2.2) / a_sp for _ in range(3)]
-        p2_sp = [rng.uniform(-2.2, 2.2) / a_sp for _ in range(3)]
+        p1_sp: list[float] = []
+        p2_sp: list[float] = []
+        for j in range(3):
+            if m_vec[j] == 0:
+                p1_sp.append(rng.uniform(-1.35, 1.35) / a_sp)
+                p2_sp.append(rng.uniform(-1.35, 1.35) / a_sp)
+            elif m_vec[j] == 1:
+                p1_sp.append(rng.uniform(1.65, 2.25) / a_sp)
+                p2_sp.append(rng.uniform(1.65, 2.25) / a_sp)
+            else:
+                p1_sp.append(rng.uniform(-2.25, -1.65) / a_sp)
+                p2_sp.append(rng.uniform(-2.25, -1.65) / a_sp)
         p3_sp = [(2.0 * math.pi / a_sp) * m_vec[j] - p1_sp[j] - p2_sp[j] for j in range(3)]
+        # Enforce strict first-Brillouin-zone membership (-pi/a, pi/a)^3 for all three momenta
+        # so m_vec is a genuine Brillouin-reduced Umklapp triad!
+        if not all(abs(a_sp * pk[j]) < math.pi for pk in (p1_sp, p2_sp, p3_sp) for j in range(3)):
+            raise AssertionError(f"Momentum escaped first Brillouin zone for Umklapp {m_vec}")
+        m_reduced = tuple(
+            round((a_sp / (2.0 * math.pi)) * (p1_sp[j] + p2_sp[j] + p3_sp[j])) for j in range(3)
+        )
+        if m_reduced != m_vec:
+            raise AssertionError(f"Reduced Umklapp sector {m_reduced} != target {m_vec}")
         w1 = rng.uniform(0.4, 1.9) / a_sp
         w2 = rng.uniform(-1.7, 0.8) / a_sp
         w3 = -(w1 + w2)
@@ -680,6 +732,8 @@ def _verify_offshell_3d_double_copy_noether(a_sp: float) -> float:
             umklapp_sign(cell_set(mu), m_vec) * eta[mu] * (a_sym(p3, mu) * phi_s) * (a2_v[mu] * m_a1[mu] - a1_v[mu] * m_a2[mu])
             for mu in range(d_spacetime)
         )
+        if abs(box1) < 1e-2 or abs(box2) < 1e-2:
+            raise AssertionError(f"Expected strictly off-shell momenta in Umklapp {m_vec}")
         if abs(ym_lhs - ym_rhs) > 1e-12:
             raise AssertionError(f"Off-shell YM Ward identity failed in Umklapp {m_vec}: {abs(ym_lhs - ym_rhs)}")
 
@@ -694,44 +748,55 @@ def _verify_offshell_3d_double_copy_noether(a_sp: float) -> float:
         # Precompute L_r * R_{r'} via factored sum over (r_L, r_R):
         # For fixed (r_L, r_R), sgn_U(C_{r_L} ^ C_{r_R}) == sgn_U(C_{r_L}) * sgn_U(C_{r_R})!
         v_dc = 0j
+        v_dc_nosign = 0j
         # Group by index assignment (mu1, mu2, mu3) of left recipe to sum fast (96 terms):
         left_evals = []
+        left_evals_nosign = []
         for sgn_l, slots_l, c_l in ym_recipe:
-            fac_l = sgn_l * umklapp_sign(c_l, m_vec) * (
+            base_l = sgn_l * (
                 apply_op(ps[0], slots_l[0][1], slots_l[0][2])
                 * apply_op(ps[1], slots_l[1][1], slots_l[1][2])
                 * apply_op(ps[2], slots_l[2][1], slots_l[2][2])
             )
-            left_evals.append((fac_l, slots_l[0][0], slots_l[1][0], slots_l[2][0]))
+            left_evals.append((base_l * umklapp_sign(c_l, m_vec), slots_l[0][0], slots_l[1][0], slots_l[2][0]))
+            left_evals_nosign.append((base_l, slots_l[0][0], slots_l[1][0], slots_l[2][0]))
         right_evals = []
+        right_evals_nosign = []
         for sgn_r, slots_r, c_r in ym_recipe:
-            fac_r = sgn_r * umklapp_sign(c_r, m_vec) * (
+            base_r = sgn_r * (
                 apply_op(ps[0], slots_r[0][1], slots_r[0][2])
                 * apply_op(ps[1], slots_r[1][1], slots_r[1][2])
                 * apply_op(ps[2], slots_r[2][1], slots_r[2][2])
             )
-            right_evals.append((fac_r, slots_r[0][0], slots_r[1][0], slots_r[2][0]))
+            right_evals.append((base_r * umklapp_sign(c_r, m_vec), slots_r[0][0], slots_r[1][0], slots_r[2][0]))
+            right_evals_nosign.append((base_r, slots_r[0][0], slots_r[1][0], slots_r[2][0]))
 
         for fac_l, m0, m1, m2 in left_evals:
             for fac_r, a0, a1, a2 in right_evals:
                 v_dc += fac_l * fac_r * hs[0][m0][a0] * hs[1][m1][a1] * hs[2][m2][a2]
+        if m_vec != (0, 0, 0):
+            for fac_l, m0, m1, m2 in left_evals_nosign:
+                for fac_r, a0, a1, a2 in right_evals_nosign:
+                    v_dc_nosign += fac_l * fac_r * hs[0][m0][a0] * hs[1][m1][a1] * hs[2][m2][a2]
 
         # Contact functional V^{ct}(h1, h2, delta_xi^{(0)})
         ws = [w_div_trace(hs[s], ps[s]) for s in range(3)]
         v_ct = 0j
+        v_ct_nosign = 0j
         for a_i, b_i, c_i in ((0, 1, 2), (1, 2, 0), (2, 0, 1)):
             for mu in range(d_spacetime):
                 for al in range(d_spacetime):
                     c_cell = cell_set(mu) ^ cell_set(al)
-                    v_ct += (
+                    term_ct = (
                         2.0
-                        * umklapp_sign(c_cell, m_vec)
                         * eta[mu]
                         * eta[al]
                         * hs[a_i][mu][al]
                         * (a_sym(ps[b_i], al) * ws[b_i][mu])
                         * (a_sym(ps[c_i], mu) * ws[c_i][al])
                     )
+                    v_ct += umklapp_sign(c_cell, m_vec) * term_ct
+                    v_ct_nosign += term_ct
 
         # Pairing <E_stag h1, delta_xi^{(1)}(h2, xi)> + <E_stag h2, delta_xi^{(1)}(h1, xi)>
         # Note on torus Fourier pairing <f(p1), g(p_sum)> with p1 + p_sum = (2 pi / a) m_vec:
@@ -743,17 +808,27 @@ def _verify_offshell_3d_double_copy_noether(a_sp: float) -> float:
         d1_2 = delta1_sym(h2, p2, xi, p3, p23)
         d1_1 = delta1_sym(h1, p1, xi, p3, p13)
         pair_terms = 0j
+        pair_terms_nosign = 0j
         for mu in range(d_spacetime):
             for al in range(d_spacetime):
                 c_cell = cell_set(mu) ^ cell_set(al)
-                sgn_c = umklapp_sign(c_cell, m_vec) * eta[mu] * eta[al]
-                pair_terms += sgn_c * (e1[mu][al] * d1_2[mu][al] + e2[mu][al] * d1_1[mu][al])
+                base_pair = eta[mu] * eta[al] * (e1[mu][al] * d1_2[mu][al] + e2[mu][al] * d1_1[mu][al])
+                pair_terms += umklapp_sign(c_cell, m_vec) * base_pair
+                pair_terms_nosign += base_pair
 
         noether_total = v_dc + v_ct + pair_terms
         max_noether_res = max(max_noether_res, abs(noether_total))
+        if m_vec != (0, 0, 0):
+            min_wrong_umklapp_sign_res = min(
+                min_wrong_umklapp_sign_res,
+                abs(v_dc_nosign + v_ct_nosign + pair_terms_nosign),
+            )
 
-    if max_noether_res > 1e-11:
-        raise AssertionError(f"Full off-shell O(kappa^1) Spin-2 Noether identity failed: {max_noether_res}")
+    if max_noether_res > 1e-11 or min_wrong_umklapp_sign_res < 1.0:
+        raise AssertionError(
+            f"Full off-shell O(kappa^1) Spin-2 Noether identity / Umklapp negative control failed: "
+            f"{max_noether_res} vs {min_wrong_umklapp_sign_res}"
+        )
     return max_noether_res
 
 
