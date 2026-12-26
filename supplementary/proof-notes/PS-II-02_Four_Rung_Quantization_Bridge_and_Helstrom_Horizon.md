@@ -1,6 +1,6 @@
 # Proof Sheet PS-II-02 — Conditional Four-Rung Quantization Bridge, UV Entropy Chain, and Thermal Horizon
 
-**Author:** Lukas Geiger · **Date:** 2026-12-26 · **Coverage:** *Naturalistic Mathematics II: Fields, Light, and the Quantum Threshold*, Propositions 6–8 · **Status:** Terminal (proved with explicit counterwitnesses)
+**Author:** LG · **Date:** 2026-12-26 · **Coverage:** *Naturalistic Mathematics II: Fields, Light, and the Quantum Threshold*, Propositions 6–8 · **Status:** Terminal (proved with explicit counterwitnesses)
 
 ---
 

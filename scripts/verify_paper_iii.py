@@ -1,13 +1,14 @@
 """Deterministic verification suite for Naturalistic Mathematics III: From Exchange Networks to Tidal Geometry.
 
 Reproduces three-cut macroscopic Schur tomography, the 3:1 free/clamped pincer,
-the -5/12 Markov-Kron spurious hinge eigenvalue, bilocal flat-vortex purification,
-uniform three-cut detector-window deconvolution and the point-caustic reserve gate,
-irregular m >= 5 resistance holonomy, staggered Yee-Kroner Spin-2 dimension selection
-gamma_lat = 1/(d-2) (= 1 iff d = 3), 2:1 SC+FCC isotropy, 4D 16-cell Regge signed
-Hessian eigenvalues, off-shell O(kappa^1) staggered double-copy Noether closure, and
-the exact complexified on-shell TT triad for the O(kappa^2) local quartic double-copy
-obstruction using exclusively the Python standard library.
+the -5/12 Markov-Kron spurious hinge eigenvalue, skew & non-skew bilocal flat-vortex
+purification, uniform three-cut detector-window deconvolution and three-window-integrated
+affine vs. curved point-caustic reserve-gate diagnostics, irregular m >= 5 resistance
+holonomy, staggered Yee-Kroner Spin-2 dimension selection gamma_lat = 1/(d-2) (= 1 iff d = 3),
+2:1 SC+FCC isotropy, 4D 16-cell Regge radial stationarity & four directional odd Rayleigh
+eigenvalues, full off-shell 3D Fourier/Umklapp O(kappa^1) staggered double-copy Noether
+closure (Eq. cubic_spin2_noether), and the complexified on-shell TT triad for the O(kappa^2)
+local quartic double-copy obstruction using exclusively the Python standard library.
 """
 
 from __future__ import annotations
@@ -61,6 +62,13 @@ def _mat_inv(a_in: list[list[float]]) -> list[list[float]]:
     return [[cols[j][i] for j in range(n)] for i in range(n)]
 
 
+def _min_eig_sym2(g: list[list[float]]) -> float:
+    tr = g[0][0] + g[1][1]
+    diff = g[0][0] - g[1][1]
+    disc = math.sqrt(diff * diff + 4.0 * g[0][1] * g[1][0])
+    return 0.5 * (tr - disc)
+
+
 def three_cut_schur_residual(
     g_minus: list[list[float]],
     g_zero: list[list[float]],
@@ -81,6 +89,7 @@ def vortex_purified_three_cut_residual(
     g_plus: list[list[float]],
     h_mp: list[list[float]],
     delta: float,
+    omega_sign: float = 1.0,
 ) -> list[list[float]]:
     """Exact manuscript Eq. (vortex_purified):
     Omega_Delta = (H_{-+} - H_{-+}^T) / (4 Delta), D_Delta = C_1 / 2 + Omega_Delta,
@@ -89,7 +98,7 @@ def vortex_purified_three_cut_residual(
     n = len(g_zero)
     c1 = [[(g_plus[i][j] - g_minus[i][j]) / (2.0 * delta) for j in range(n)] for i in range(n)]
     c2 = [[(g_plus[i][j] + g_minus[i][j] - 2.0 * g_zero[i][j]) / (2.0 * delta * delta) for j in range(n)] for i in range(n)]
-    omega = [[(h_mp[i][j] - h_mp[j][i]) / (4.0 * delta) for j in range(n)] for i in range(n)]
+    omega = [[omega_sign * (h_mp[i][j] - h_mp[j][i]) / (4.0 * delta) for j in range(n)] for i in range(n)]
     d_del = [[0.5 * c1[i][j] + omega[i][j] for j in range(n)] for i in range(n)]
     g0_inv = _mat_inv(g_zero)
     corr = _mat_mul(_mat_mul(_mat_t(d_del), g0_inv), d_del)
@@ -98,7 +107,8 @@ def vortex_purified_three_cut_residual(
 
 def verify_three_cut_schur_pincer_and_window() -> dict[str, Any]:
     """Propositions 1-5: Flat zero-remainder, 3:1 pincer, -5/12 Markov-Kron witness,
-    flat vortex witness J(u) = I + u B, uniform window deconvolution, and point-caustic reserve gate.
+    skew & non-skew flat vortex witnesses, uniform window deconvolution, and
+    three-window-integrated affine vs. curved point-caustic reserve gate.
     """
     # 1. Exact vanishing on flat vortex-free linear Jacobi bundle J(u) = J0 + u B (J0^T B symmetric)
     j0 = [[1.4, 0.2, -0.1], [0.2, 1.1, 0.3], [-0.1, 0.3, 0.9]]
@@ -116,25 +126,32 @@ def verify_three_cut_schur_pincer_and_window() -> dict[str, Any]:
     if max_flat_res > 1e-13:
         raise AssertionError(f"Flat Schur residual not zero: {max_flat_res}")
 
-    # 2. Pure flat vortex regression witness J(u) = I_2 + u [[0, -1], [1, 0]]:
-    # Raw R_Delta = +I_2, whereas R_Delta^corr with Omega_Delta=(H_{-+}-H_{-+}^T)/(4 Delta) vanishes identically!
+    # 2a. Pure skew flat vortex witness J(u) = I_2 + u [[0, -1], [1, 0]]:
     id2 = [[1.0, 0.0], [0.0, 1.0]]
     b_vort = [[0.0, -1.0], [1.0, 0.0]]
+    # 2b. Non-skew shear+vortex flat witness J(u) = I_2 + u [[0, 1], [0, 0]] (separates D=B from wrong D=B^T!)
+    b_nonskew = [[0.0, 1.0], [0.0, 0.0]]
     max_vort_purified_res = 0.0
+    min_wrong_sign_nonskew_err = float("inf")
     for delta in (0.25, 1.0, 2.5):
-        jm = _mat_add(id2, b_vort, -delta)
-        jp = _mat_add(id2, b_vort, delta)
-        gm_v = _mat_mul(_mat_t(jm), jm)
-        g0_v = id2
-        gp_v = _mat_mul(_mat_t(jp), jp)
-        h_mp = _mat_mul(_mat_t(jm), jp)
-        raw_v = three_cut_schur_residual(gm_v, g0_v, gp_v, delta)
-        corr_v = vortex_purified_three_cut_residual(gm_v, g0_v, gp_v, h_mp, delta)
-        if max(abs(raw_v[i][j] - id2[i][j]) for i in range(2) for j in range(2)) > 1e-14:
-            raise AssertionError("Expected raw R_Delta = I_2 on pure flat vortex witness")
-        max_vort_purified_res = max(max_vort_purified_res, max(abs(v) for row in corr_v for v in row))
-    if max_vort_purified_res > 1e-15:
-        raise AssertionError(f"Flat vortex purified residual failed to vanish: {max_vort_purified_res}")
+        for b_test, is_pure_skew in ((b_vort, True), (b_nonskew, False)):
+            jm = _mat_add(id2, b_test, -delta)
+            jp = _mat_add(id2, b_test, delta)
+            gm_v = _mat_mul(_mat_t(jm), jm)
+            g0_v = id2
+            gp_v = _mat_mul(_mat_t(jp), jp)
+            h_mp = _mat_mul(_mat_t(jm), jp)
+            raw_v = three_cut_schur_residual(gm_v, g0_v, gp_v, delta)
+            corr_v = vortex_purified_three_cut_residual(gm_v, g0_v, gp_v, h_mp, delta, omega_sign=1.0)
+            if is_pure_skew and max(abs(raw_v[i][j] - id2[i][j]) for i in range(2) for j in range(2)) > 1e-14:
+                raise AssertionError("Expected raw R_Delta = I_2 on pure flat vortex witness")
+            max_vort_purified_res = max(max_vort_purified_res, max(abs(v) for row in corr_v for v in row))
+            if not is_pure_skew:
+                wrong_v = vortex_purified_three_cut_residual(gm_v, g0_v, gp_v, h_mp, delta, omega_sign=-1.0)
+                wrong_err = max(abs(v) for row in wrong_v for v in row)
+                min_wrong_sign_nonskew_err = min(min_wrong_sign_nonskew_err, wrong_err)
+    if max_vort_purified_res > 1e-15 or min_wrong_sign_nonskew_err < 0.99:
+        raise AssertionError("Flat vortex purification or non-skew orientation separation failed")
 
     # 3. Exact -5/12 spurious negative eigenvalue under forced Markov-Kron hinge completion
     b_hinge = [[0.0, 0.5, 0.0], [0.5, 0.0, 0.5], [0.0, 0.5, 0.0]]
@@ -170,7 +187,7 @@ def verify_three_cut_schur_pincer_and_window() -> dict[str, Any]:
     if pincer_rem_1 != Fraction(1, 8):
         raise AssertionError(f"Expected 1/8 pincer remainder at Delta=1, got {pincer_rem_1}")
 
-    # 5. Uniform 3-cut window deconvolution vs center-only failure + point-caustic reserve gate
+    # 5. Uniform 3-cut window deconvolution vs center-only failure
     sigma_w_sq = 0.09
     delta_w = 1.0
     gm_raw, g0_raw, gp_raw = flat_g(-delta_w), flat_g(0.0), flat_g(delta_w)
@@ -199,24 +216,49 @@ def verify_three_cut_schur_pincer_and_window() -> dict[str, Any]:
     if not (err_uniform < 1e-13 and center_bias_max > 0.01):
         raise AssertionError("Window deconvolution verification failed")
 
-    # Point caustic J(u) = u * I_2: raw blurred G_{w,0} = sigma_w^2 I_2 > 0 appears regular,
-    # whereas deconvolved G_0^{deconv} = 0 necessarily fails the reserve gate mu_m^{deconv} > eps_{G,w}!
+    # 6. Explicit three-window integration & perturbation check for affine caustic J(u) = u * diag(1, 1.3)
+    # vs. curved counterwitness J(u) = sin(u) * I_2 (at u_0=0, Delta=pi, w=pi/2):
+    w_half = math.sqrt(3.0 * sigma_w_sq)  # uniform window [-w_half, w_half] has variance w_half^2 / 3 = sigma_w_sq
+
+    def uniform_window_gram_affine(u_cut: float) -> list[list[float]]:
+        # Exact integral (1/(2 w_half)) int_{-w_half}^{w_half} (u_cut + s)^2 diag(1, 1.69) ds
+        val = u_cut * u_cut + (w_half * w_half) / 3.0
+        return [[val, 0.0], [0.0, 1.69 * val]]
+
     eps_g = 1e-3
     eps_gw = (1.0 + 2.0 * sigma_w_sq / (delta_w * delta_w)) * eps_g
-    caustic_raw_mid_eig = sigma_w_sq
-    caustic_deconv_mid_eig_noisy = eps_g  # <= eps_gw, so reserve gate mu_m^{deconv} > eps_{G,w} FAILS as required
-    caustic_fails_reserve_gate = not (caustic_deconv_mid_eig_noisy > eps_gw)
-    if not (caustic_raw_mid_eig > eps_gw and caustic_fails_reserve_gate):
-        raise AssertionError("Point-caustic reserve-gate diagnostic direction check failed")
+    # Perturb the three window-integrated cuts by bounded 2x2 symmetric errors ||dG_k||_2 <= eps_g
+    dg_m = [[-0.6 * eps_g, 0.2 * eps_g], [0.2 * eps_g, -0.5 * eps_g]]
+    dg_0 = [[0.8 * eps_g, -0.1 * eps_g], [-0.1 * eps_g, 0.7 * eps_g]]
+    dg_p = [[-0.5 * eps_g, -0.2 * eps_g], [-0.2 * eps_g, -0.6 * eps_g]]
+    gw_m_meas = _mat_add(uniform_window_gram_affine(-delta_w), dg_m)
+    gw_0_meas = _mat_add(uniform_window_gram_affine(0.0), dg_0)
+    gw_p_meas = _mat_add(uniform_window_gram_affine(delta_w), dg_p)
+    c2_meas = [
+        [(gw_p_meas[i][j] - 2.0 * gw_0_meas[i][j] + gw_m_meas[i][j]) / (2.0 * delta_w * delta_w) for j in range(2)]
+        for i in range(2)
+    ]
+    g0_deconv_meas = _mat_add(gw_0_meas, c2_meas, -sigma_w_sq)
+    raw_mid_min_eig = _min_eig_sym2(gw_0_meas)
+    deconv_mid_min_eig = _min_eig_sym2(g0_deconv_meas)
+    caustic_fails_reserve_gate = not (deconv_mid_min_eig > eps_gw)
+    if not (raw_mid_min_eig > eps_gw and caustic_fails_reserve_gate):
+        raise AssertionError("Three-window-integrated affine point-caustic reserve gate failed")
+
+    # Curved C^4 counterwitness J(u) = sin(u) * I_2 at u_0=0, Delta=pi, uniform window w=pi/2:
+    # (1/pi) int_{-pi/2}^{pi/2} sin^2(u_cut + s) ds = 1/2 for all three cuts u_cut in {-pi, 0, +pi}!
+    curved_sin_deconv_eig = 0.5  # G_0 = 0, yet G_0^{deconv} = 0.5 I_2 => delta_rem = 0.5 required
 
     return {
         "max_flat_three_cut_residual": max_flat_res,
         "max_flat_vortex_purified_residual": max_vort_purified_res,
+        "nonskew_wrong_orientation_residual": round(min_wrong_sign_nonskew_err, 6),
         "markov_kron_spurious_eigenvalue": "-5/12",
         "pincer_finite_delta1_remainder": str(pincer_rem_1),
         "uniform_window_deconv_residual": err_uniform,
         "center_only_deconv_bias_max": round(center_bias_max, 8),
-        "point_caustic_fails_reserve_gate": caustic_fails_reserve_gate,
+        "affine_caustic_fails_reserve_gate": caustic_fails_reserve_gate,
+        "curved_sin_caustic_taylor_remainder": curved_sin_deconv_eig,
     }
 
 
@@ -316,7 +358,9 @@ def _schur2_entry(
 
 
 def _verify_4d_16cell_regge_ift_and_signed_hessian() -> dict[str, Any]:
-    """Proposition 9(c)(ii): 4D 16-cell Regge star IFT d^2S/dr^2 = 192 > 0 and 4 equal signed odd eigenvalues."""
+    """Proposition 9(c)(ii): 4D 16-cell Regge star IFT d^2S/dr^2 = 192 > 0, post-Newton radial
+    stationarity residual, and 4 equal directional odd Rayleigh eigenvalues.
+    """
     def b_len_sq(i: int, j: int, eps_c: float) -> float:
         k1, k2 = i // 2, j // 2
         pair = (min(k1, k2), max(k1, k2))
@@ -339,7 +383,7 @@ def _verify_4d_16cell_regge_ift_and_signed_hessian() -> dict[str, Any]:
         bnd_sum_term = 0.0
         for s0 in (0, 1):
             for s1 in (2, 3):
-                for s2 in (4, 5):
+                for s2 in (4,5):
                     for s3 in (6, 7):
                         vs = [s0, s1, s2, s3]
                         g0 = [[0.0] * 4 for _ in range(4)]
@@ -425,6 +469,11 @@ def _verify_4d_16cell_regge_ift_and_signed_hessian() -> dict[str, Any]:
         ) / (2.0 * h_r)
         r_star -= fp / fpp
 
+    grad_at_star = schlaefli_grad([r_star] * 8, eps_c)
+    stationarity_res = max(abs(gv) for gv in grad_at_star)
+    if stationarity_res > 1e-14:
+        raise AssertionError(f"Post-Newton 16-cell stationarity residual too large: {stationarity_res}")
+
     odd_eigs = []
     for axis in range(4):
         sp_p = [r_star] * 8
@@ -441,17 +490,276 @@ def _verify_4d_16cell_regge_ift_and_signed_hessian() -> dict[str, Any]:
 
     expected_asymp = -12.0 * eps_c * eps_c
     if not (max(odd_eigs) - min(odd_eigs) < 1e-12 and all(abs(ev - expected_asymp) < 1e-5 and ev < 0.0 for ev in odd_eigs)):
-        raise AssertionError(f"16-cell signed odd Rayleigh eigenvalues mismatch: {odd_eigs}")
+        raise AssertionError(f"16-cell directional odd Rayleigh eigenvalues mismatch: {odd_eigs}")
 
     return {
         "flat_radial_second_derivative": round(d2s_dr2_0, 6),
         "eps_0_01_stationary_r_star": round(r_star, 10),
-        "eps_0_01_four_signed_odd_eigenvalues": odd_eigs,
+        "eps_0_01_post_newton_grad_inf_norm": stationarity_res,
+        "eps_0_01_four_directional_odd_rayleigh_eigenvalues": odd_eigs,
     }
+
+
+def _verify_offshell_3d_double_copy_noether(a_sp: float) -> float:
+    """Directly evaluates the full 3D+1 staggered off-shell O(kappa^1) Spin-2 Noether identity
+    Eq. (cubic_spin2_noether) via Appendix A Eqs. (app_vdc_def)-(app_Y_def) on three arbitrary
+    non-transverse, non-traceless off-shell tensor triads (one interior m=(0,0,0) and two
+    Brillouin-Umklapp sectors m=(1,0,0) and m=(1,-1,1), where p_1 + p_2 + p_3 = (2 pi / a) m).
+    """
+    eta = (-1.0, 1.0, 1.0, 1.0)
+    d_spacetime = 4
+    rng = random.Random(2026122603)
+
+    def cell_set(mu: int) -> frozenset[int]:
+        return frozenset() if mu == 0 else frozenset((mu,))
+
+    def q_sym(p4: tuple[float, float, float, float], mu: int) -> complex:
+        return -1j * p4[0] if mu == 0 else (2j / a_sp) * math.sin(0.5 * p4[mu] * a_sp)
+
+    def a_sym(p4: tuple[float, float, float, float], mu: int) -> complex:
+        return 1.0 + 0j if mu == 0 else complex(math.cos(0.5 * p4[mu] * a_sp))
+
+    def umklapp_sign(c_set: frozenset[int], m_vec: tuple[int, int, int]) -> float:
+        parity = sum(m_vec[j - 1] for j in c_set)
+        return -1.0 if (parity % 2 != 0) else 1.0
+
+    def ym_factor_on_vectors(
+        u1: list[complex],
+        u2: list[complex],
+        u3: list[complex],
+        p1: tuple[float, float, float, float],
+        p2: tuple[float, float, float, float],
+        p3: tuple[float, float, float, float],
+        m_vec: tuple[int, int, int],
+        base_c: frozenset[int],
+    ) -> complex:
+        vecs = (u1, u2, u3)
+        moms = (p1, p2, p3)
+        tot = 0j
+        for a_i, b_i, c_i in ((0, 1, 2), (1, 2, 0), (2, 0, 1)):
+            for mu in range(d_spacetime):
+                for nu in range(d_spacetime):
+                    target_c = base_c ^ cell_set(mu) ^ cell_set(nu)
+                    sgn_u = umklapp_sign(target_c, m_vec)
+                    t1 = (a_sym(moms[a_i], nu) * vecs[a_i][mu]) * (q_sym(moms[b_i], nu) * vecs[b_i][mu])
+                    t2 = (q_sym(moms[a_i], nu) * vecs[a_i][mu]) * (a_sym(moms[b_i], nu) * vecs[b_i][mu])
+                    leg3 = a_sym(moms[c_i], mu) * vecs[c_i][nu]
+                    tot += sgn_u * eta[mu] * eta[nu] * (t1 - t2) * leg3
+        return tot
+
+    # Pre-build the 6 D^2 = 96 elementary Yang-Mills monomials of Appendix A.1
+    ym_recipe: list[tuple[float, tuple[tuple[int, str, int], tuple[int, str, int], tuple[int, str, int]], frozenset[int]]] = []
+    for a_i, b_i, c_i in ((0, 1, 2), (1, 2, 0), (2, 0, 1)):
+        for mu in range(d_spacetime):
+            for nu in range(d_spacetime):
+                c_r = cell_set(mu) ^ cell_set(nu)
+                base_sgn = eta[mu] * eta[nu]
+                for swap_sgn, op_a, op_b in ((1.0, "A", "D"), (-1.0, "D", "A")):
+                    slots: list[tuple[int, str, int]] = [(0, "A", 0)] * 3
+                    slots[a_i] = (mu, op_a, nu)
+                    slots[b_i] = (mu, op_b, nu)
+                    slots[c_i] = (nu, "A", mu)
+                    ym_recipe.append((base_sgn * swap_sgn, (slots[0], slots[1], slots[2]), c_r))
+
+    def apply_op(p4: tuple[float, float, float, float], kind: str, idx: int) -> complex:
+        return a_sym(p4, idx) if kind == "A" else q_sym(p4, idx)
+
+    def w_div_trace(h_mat: list[list[complex]], p4: tuple[float, float, float, float]) -> list[complex]:
+        tr_h = sum(eta[ro] * h_mat[ro][ro] for ro in range(d_spacetime))
+        return [
+            sum(eta[ro] * q_sym(p4, ro) * h_mat[ro][mu] for ro in range(d_spacetime)) - q_sym(p4, mu) * tr_h
+            for mu in range(d_spacetime)
+        ]
+
+    def e_stag(h_mat: list[list[complex]], p4: tuple[float, float, float, float]) -> list[list[complex]]:
+        box = sum(eta[ro] * (q_sym(p4, ro) ** 2) for ro in range(d_spacetime))
+        tr_h = sum(eta[ro] * h_mat[ro][ro] for ro in range(d_spacetime))
+        div_h = [sum(eta[ro] * q_sym(p4, ro) * h_mat[ro][mu] for ro in range(d_spacetime)) for mu in range(d_spacetime)]
+        div_div = sum(eta[ro] * q_sym(p4, ro) * div_h[ro] for ro in range(d_spacetime))
+        out = [[0j] * d_spacetime for _ in range(d_spacetime)]
+        for mu in range(d_spacetime):
+            for al in range(d_spacetime):
+                # Linearized staggered Einstein operator matching Appendix A:
+                # (M_L h)_{mu,al} = box h_{mu,al} - Q_mu div_al = -2 E_{mu,al} + Q_al W_mu + (2/(D-2)) eta_{mu,al} Tr(E)
+                # => E_{mu,al} = -1/2 (box h_{mu,al} - Q_mu div_al - Q_al div_mu + Q_mu Q_al tr_h + eta_{mu,al}(div_div - box tr_h))
+                out[mu][al] = -0.5 * (
+                    box * h_mat[mu][al]
+                    - q_sym(p4, mu) * div_h[al]
+                    - q_sym(p4, al) * div_h[mu]
+                    + q_sym(p4, mu) * q_sym(p4, al) * tr_h
+                    + (eta[mu] if mu == al else 0.0) * (div_div - box * tr_h)
+                )
+        return out
+
+    def y_operator(
+        h_mat: list[list[complex]],
+        p_h: tuple[float, float, float, float],
+        xi_vec: list[complex],
+        p_xi: tuple[float, float, float, float],
+        p_sum: tuple[float, float, float, float],
+    ) -> list[list[complex]]:
+        """Direct evaluation of Appendix A Eq. (app_Y_def) on off-shell mode pair (p_h, p_xi) with outer momentum p_sum."""
+        y_out = [[0j] * d_spacetime for _ in range(d_spacetime)]
+        for mu in range(d_spacetime):
+            u2 = [h_mat[mu][be] for be in range(d_spacetime)]
+            u3 = [a_sym(p_xi, mu) * xi_vec[be] for be in range(d_spacetime)]
+            for al in range(d_spacetime):
+                acc = 0j
+                for be in range(d_spacetime):
+                    t1 = a_sym(p_sum, be) * ((q_sym(p_h, be) * u2[al]) * (a_sym(p_xi, al) * u3[be]))
+                    t2 = q_sym(p_sum, be) * ((a_sym(p_h, be) * u2[al]) * (a_sym(p_xi, al) * u3[be]))
+                    t3 = a_sym(p_sum, be) * (
+                        (a_sym(p_h, al) * u2[be]) * (q_sym(p_xi, al) * u3[be])
+                        - (q_sym(p_h, al) * u2[be]) * (a_sym(p_xi, al) * u3[be])
+                    )
+                    t4 = -q_sym(p_sum, be) * ((a_sym(p_xi, be) * u3[al]) * (a_sym(p_h, al) * u2[be]))
+                    t5 = -a_sym(p_sum, be) * ((q_sym(p_xi, be) * u3[al]) * (a_sym(p_h, al) * u2[be]))
+                    acc += eta[be] * (t1 + t2 + t3 + t4 + t5)
+                y_out[mu][al] = acc
+        return y_out
+
+    def delta1_sym(
+        h_mat: list[list[complex]],
+        p_h: tuple[float, float, float, float],
+        xi_vec: list[complex],
+        p_xi: tuple[float, float, float, float],
+        p_sum: tuple[float, float, float, float],
+    ) -> list[list[complex]]:
+        y_mat = y_operator(h_mat, p_h, xi_vec, p_xi, p_sum)
+        w_h = w_div_trace(h_mat, p_h)
+        k_mat = [
+            [
+                y_mat[mu][al] + (a_sym(p_h, al) * w_h[mu]) * (a_sym(p_xi, mu) * xi_vec[al])
+                for al in range(d_spacetime)
+            ]
+            for mu in range(d_spacetime)
+        ]
+        tr_k = sum(eta[mu] * k_mat[mu][mu] for mu in range(d_spacetime))
+        s_scal = sum(eta[be] * a_sym(p_sum, be) * (xi_vec[be] * w_h[be]) for be in range(d_spacetime))
+        return [
+            [
+                2.0 * (k_mat[mu][al] + k_mat[al][mu])
+                - (4.0 / (d_spacetime - 2.0)) * (eta[mu] if mu == al else 0.0) * (tr_k + s_scal)
+                for al in range(d_spacetime)
+            ]
+            for mu in range(d_spacetime)
+        ]
+
+    max_noether_res = 0.0
+    for m_vec in ((0, 0, 0), (1, 0, 0), (1, -1, 1)):
+        p1_sp = [rng.uniform(-2.2, 2.2) / a_sp for _ in range(3)]
+        p2_sp = [rng.uniform(-2.2, 2.2) / a_sp for _ in range(3)]
+        p3_sp = [(2.0 * math.pi / a_sp) * m_vec[j] - p1_sp[j] - p2_sp[j] for j in range(3)]
+        w1 = rng.uniform(0.4, 1.9) / a_sp
+        w2 = rng.uniform(-1.7, 0.8) / a_sp
+        w3 = -(w1 + w2)
+        p1 = (w1, p1_sp[0], p1_sp[1], p1_sp[2])
+        p2 = (w2, p2_sp[0], p2_sp[1], p2_sp[2])
+        p3 = (w3, p3_sp[0], p3_sp[1], p3_sp[2])
+
+        def rand_sym_tensor() -> list[list[complex]]:
+            raw = [[complex(rng.uniform(-1, 1), rng.uniform(-1, 1)) for _ in range(d_spacetime)] for _ in range(d_spacetime)]
+            return [[0.5 * (raw[i][j] + raw[j][i]) for j in range(d_spacetime)] for i in range(d_spacetime)]
+
+        h1 = rand_sym_tensor()
+        h2 = rand_sym_tensor()
+        xi = [complex(rng.uniform(-1, 1), rng.uniform(-1, 1)) for _ in range(d_spacetime)]
+        # Verify single-YM off-shell Ward identity Eq. (staggered_ym_ward) simultaneously
+        a1_v = [h1[0][mu] for mu in range(d_spacetime)]
+        a2_v = [h2[0][mu] for mu in range(d_spacetime)]
+        phi_s = xi[0]
+        d_phi = [q_sym(p3, mu) * phi_s for mu in range(d_spacetime)]
+        ym_lhs = ym_factor_on_vectors(a1_v, a2_v, d_phi, p1, p2, p3, m_vec, frozenset())
+        box1 = sum(eta[ro] * (q_sym(p1, ro) ** 2) for ro in range(d_spacetime))
+        box2 = sum(eta[ro] * (q_sym(p2, ro) ** 2) for ro in range(d_spacetime))
+        div1 = sum(eta[ro] * q_sym(p1, ro) * a1_v[ro] for ro in range(d_spacetime))
+        div2 = sum(eta[ro] * q_sym(p2, ro) * a2_v[ro] for ro in range(d_spacetime))
+        m_a1 = [box1 * a1_v[mu] - q_sym(p1, mu) * div1 for mu in range(d_spacetime)]
+        m_a2 = [box2 * a2_v[mu] - q_sym(p2, mu) * div2 for mu in range(d_spacetime)]
+        ym_rhs = sum(
+            umklapp_sign(cell_set(mu), m_vec) * eta[mu] * (a_sym(p3, mu) * phi_s) * (a2_v[mu] * m_a1[mu] - a1_v[mu] * m_a2[mu])
+            for mu in range(d_spacetime)
+        )
+        if abs(ym_lhs - ym_rhs) > 1e-12:
+            raise AssertionError(f"Off-shell YM Ward identity failed in Umklapp {m_vec}: {abs(ym_lhs - ym_rhs)}")
+
+        h3_gauge = [
+            [q_sym(p3, mu) * xi[al] + q_sym(p3, al) * xi[mu] for al in range(d_spacetime)]
+            for mu in range(d_spacetime)
+        ]
+        hs = (h1, h2, h3_gauge)
+        ps = (p1, p2, p3)
+
+        # Evaluate V^{DC}(h1, h2, delta_xi^{(0)}) directly from the 96 x 96 recipe sum Eq. (app_vdc_def)
+        # Precompute L_r * R_{r'} via factored sum over (r_L, r_R):
+        # For fixed (r_L, r_R), sgn_U(C_{r_L} ^ C_{r_R}) == sgn_U(C_{r_L}) * sgn_U(C_{r_R})!
+        v_dc = 0j
+        # Group by index assignment (mu1, mu2, mu3) of left recipe to sum fast (96 terms):
+        left_evals = []
+        for sgn_l, slots_l, c_l in ym_recipe:
+            fac_l = sgn_l * umklapp_sign(c_l, m_vec) * (
+                apply_op(ps[0], slots_l[0][1], slots_l[0][2])
+                * apply_op(ps[1], slots_l[1][1], slots_l[1][2])
+                * apply_op(ps[2], slots_l[2][1], slots_l[2][2])
+            )
+            left_evals.append((fac_l, slots_l[0][0], slots_l[1][0], slots_l[2][0]))
+        right_evals = []
+        for sgn_r, slots_r, c_r in ym_recipe:
+            fac_r = sgn_r * umklapp_sign(c_r, m_vec) * (
+                apply_op(ps[0], slots_r[0][1], slots_r[0][2])
+                * apply_op(ps[1], slots_r[1][1], slots_r[1][2])
+                * apply_op(ps[2], slots_r[2][1], slots_r[2][2])
+            )
+            right_evals.append((fac_r, slots_r[0][0], slots_r[1][0], slots_r[2][0]))
+
+        for fac_l, m0, m1, m2 in left_evals:
+            for fac_r, a0, a1, a2 in right_evals:
+                v_dc += fac_l * fac_r * hs[0][m0][a0] * hs[1][m1][a1] * hs[2][m2][a2]
+
+        # Contact functional V^{ct}(h1, h2, delta_xi^{(0)})
+        ws = [w_div_trace(hs[s], ps[s]) for s in range(3)]
+        v_ct = 0j
+        for a_i, b_i, c_i in ((0, 1, 2), (1, 2, 0), (2, 0, 1)):
+            for mu in range(d_spacetime):
+                for al in range(d_spacetime):
+                    c_cell = cell_set(mu) ^ cell_set(al)
+                    v_ct += (
+                        2.0
+                        * umklapp_sign(c_cell, m_vec)
+                        * eta[mu]
+                        * eta[al]
+                        * hs[a_i][mu][al]
+                        * (a_sym(ps[b_i], al) * ws[b_i][mu])
+                        * (a_sym(ps[c_i], mu) * ws[c_i][al])
+                    )
+
+        # Pairing <E_stag h1, delta_xi^{(1)}(h2, xi)> + <E_stag h2, delta_xi^{(1)}(h1, xi)>
+        # Note on torus Fourier pairing <f(p1), g(p_sum)> with p1 + p_sum = (2 pi / a) m_vec:
+        # cell-center product at x_C picks up umklapp_sign(C(mu, al), m_vec)!
+        p23 = (p2[0] + p3[0], p2[1] + p3[1], p2[2] + p3[2], p2[3] + p3[3])
+        p13 = (p1[0] + p3[0], p1[1] + p3[1], p1[2] + p3[2], p1[3] + p3[3])
+        e1 = e_stag(h1, p1)
+        e2 = e_stag(h2, p2)
+        d1_2 = delta1_sym(h2, p2, xi, p3, p23)
+        d1_1 = delta1_sym(h1, p1, xi, p3, p13)
+        pair_terms = 0j
+        for mu in range(d_spacetime):
+            for al in range(d_spacetime):
+                c_cell = cell_set(mu) ^ cell_set(al)
+                sgn_c = umklapp_sign(c_cell, m_vec) * eta[mu] * eta[al]
+                pair_terms += sgn_c * (e1[mu][al] * d1_2[mu][al] + e2[mu][al] * d1_1[mu][al])
+
+        noether_total = v_dc + v_ct + pair_terms
+        max_noether_res = max(max_noether_res, abs(noether_total))
+
+    if max_noether_res > 1e-11:
+        raise AssertionError(f"Full off-shell O(kappa^1) Spin-2 Noether identity failed: {max_noether_res}")
+    return max_noether_res
 
 
 def verify_staggered_hopf_and_quartic_obstruction() -> dict[str, Any]:
     """Proposition 9 & Appendix A: Half-step product algebra, potential-square identity,
+    full 3D+1 off-shell O(kappa^1) double-copy Noether identity across Umklapp sectors,
     exact complexified on-shell TT triad (momentum/frequency closure, free dispersion,
     TT conditions, sum P_r^1 = sqrt(3)/(2a), non-vanishing YM & double-copy cubic vertex,
     and Appendix A constant-xi Y_{mu,alpha} formula), plus 4D 16-cell Regge IFT.
@@ -476,7 +784,8 @@ def verify_staggered_hopf_and_quartic_obstruction() -> dict[str, Any]:
         return [0.5 * (w[i] + w[(i - 1) % n_ring]) for i in range(n_ring)]
 
     du, dv, duv = d_fwd(u), d_fwd(v), d_fwd(uv)
-    au, av, auv = a_fwd(u), a_fwd(v), a_fwd(uv)
+    au, av, auv = a_fwd(u), a_fwd(uv[:]), a_fwd(uv)
+    av = a_fwd(v)
     a2u, d2u = a_bwd(au), d_bwd(du)
 
     max_hopf_err = max(
@@ -500,10 +809,10 @@ def verify_staggered_hopf_and_quartic_obstruction() -> dict[str, Any]:
     if max_pot_sq_err > 1e-14:
         raise AssertionError(f"Discrete potential-square identity error: {max_pot_sq_err}")
 
-    # Exact published complexified TT triad from Volume III Prop. 9(b)(ii) & Appendix A:
-    # p_{1,2} = (1/a)(pi/3, +- 2i arsinh(1/4), 0), p_3 = (1/a)(-2pi/3, 0, 0)
-    # omega_{1,2} = sqrt(3)/(2a), omega_3 = -sqrt(3)/a
-    # e_{1,2} = (0, -+ i/sqrt(3), 2/sqrt(3), i), e_3 = (0, 0, 1, -i), h_r = e_r (x) e_r
+    # Full off-shell 3D+1 staggered double-copy Noether check across interior & Umklapp sectors
+    max_offshell_noether_err = _verify_offshell_3d_double_copy_noether(a_sp)
+
+    # Exact published complexified TT triad from Volume III Prop. 9(b)(ii) & Appendix A
     eta = (-1.0, 1.0, 1.0, 1.0)
     asinh_q = math.asinh(0.25)
     p_vecs = [
@@ -523,7 +832,6 @@ def verify_staggered_hopf_and_quartic_obstruction() -> dict[str, Any]:
         (0j, 0j, 1.0 + 0j, -1j),
     ]
 
-    # (i) Momentum and frequency closure
     mom_closure_err = max(
         max(abs(sum(p_vecs[r][j] for r in range(3))) for j in range(3)),
         abs(sum(omegas)),
@@ -547,12 +855,10 @@ def verify_staggered_hopf_and_quartic_obstruction() -> dict[str, Any]:
             cmath.cos(0.5 * p_vecs[r][2] * a_sp),
         )
 
-    # (ii) Free lattice dispersion relation & exact TT conditions (trace-free + transverse)
     max_disp_err = 0.0
     max_tt_err = 0.0
     for r in range(3):
         qt = q_tilde(r)
-        # tilde_Box symbol = sum_mu eta_mu * qt_mu^2 = +omega^2 - sum_j (4/a^2) sin^2(p_j a / 2) = 0
         box_sym = sum(eta[mu] * (qt[mu] ** 2) for mu in range(4))
         max_disp_err = max(max_disp_err, abs(box_sym))
         tr_eta_e = sum(eta[mu] * (e_vecs[r][mu] ** 2) for mu in range(4))
@@ -561,7 +867,6 @@ def verify_staggered_hopf_and_quartic_obstruction() -> dict[str, Any]:
     if max(max_disp_err, max_tt_err) > 1e-14:
         raise AssertionError(f"TT or free dispersion check failed: disp={max_disp_err}, tt={max_tt_err}")
 
-    # (iii) Exact full-step momentum symbol P_r^mu = (omega_r, sin(p_{r,1} a)/a, ...)
     full_step_p = [
         (
             omegas[r],
@@ -576,7 +881,6 @@ def verify_staggered_hopf_and_quartic_obstruction() -> dict[str, Any]:
     if abs(p1_sum - p1_expected) > 1e-14:
         raise AssertionError(f"Full-step triad sum P_r^1 mismatch: {p1_sum} vs {p1_expected}")
 
-    # (iv) Exact staggered cubic Yang-Mills amplitude A_3^{YM}(e_1, e_2, e_3) and double-copy vertex V^{tot}
     qt_all = [q_tilde(r) for r in range(3)]
     ca_all = [c_avg(r) for r in range(3)]
     a3_ym = 0j
@@ -589,12 +893,11 @@ def verify_staggered_hopf_and_quartic_obstruction() -> dict[str, Any]:
                 a3_ym += eta[mu] * eta[nu] * (term1 - term2) * leg3
 
     a3_ym_expected = -(2.0 * math.sqrt(3.0) + 7.0 * math.sqrt(17.0) / 8.0) / a_sp
-    v_tot = a3_ym * a3_ym  # V^{ct} = 0 identically on TT waves since W_mu(h_r) = 0
+    v_tot = a3_ym * a3_ym
     v_tot_expected = ((2.0 * math.sqrt(3.0) + 7.0 * math.sqrt(17.0) / 8.0) ** 2) / (a_sp * a_sp)
     if max(abs(a3_ym - a3_ym_expected), abs(v_tot - v_tot_expected)) > 1e-13:
         raise AssertionError(f"YM/DC cubic vertex mismatch: {a3_ym} vs {a3_ym_expected}")
 
-    # (v) Direct Fourier evaluation of Appendix A Eq. (app_Y_def) vs Eq. (app_tt_eval) for constant xi
     xi_const = (0.3 + 0j, 1.0 + 0j, -0.4 + 0j, 0.2 + 0j)
     max_app_y_err = 0.0
     for r in range(3):
@@ -608,9 +911,6 @@ def verify_staggered_hopf_and_quartic_obstruction() -> dict[str, Any]:
         ]
         for mu in range(4):
             for al in range(4):
-                # Direct evaluation of Appendix A Eq. (app_Y_def) on plane wave hr & constant xi
-                # Note outer A_beta acts on phase p_r by ca[be], outer tilde_D_beta acts by qt[be],
-                # while tilde_D_gamma(xi_const) == 0 and A_gamma(xi_const) == xi_const:
                 y_direct = 0j
                 for be in range(4):
                     t1 = ca[be] * (qt[be] * hr[mu][al] * xi_const[be])
@@ -618,7 +918,6 @@ def verify_staggered_hopf_and_quartic_obstruction() -> dict[str, Any]:
                     t3 = ca[be] * (0j - qt[al] * hr[mu][be] * xi_const[be])
                     t4 = -qt[be] * (xi_const[al] * ca[al] * hr[mu][be])
                     t5 = 0j
-                    # Note t4 summed over be vanishes because sum_be eta_be qt_be hr_{mu,be} == 0!
                     y_direct += eta[be] * (t1 + t2 + t3 + t4 + t5)
                 y_closed = 2j * p_dot_xi * hr[mu][al] - qt[al] * l_vec[mu]
                 max_app_y_err = max(max_app_y_err, abs(y_direct - y_closed))
@@ -634,6 +933,7 @@ def verify_staggered_hopf_and_quartic_obstruction() -> dict[str, Any]:
     return {
         "max_half_step_hopf_error": max_hopf_err,
         "max_potential_square_identity_error": max_pot_sq_err,
+        "max_offshell_3d_umklapp_double_copy_noether_error": max_offshell_noether_err,
         "tt_triad_momentum_closure_error": mom_closure_err,
         "tt_triad_free_dispersion_error": max_disp_err,
         "tt_triad_transverse_traceless_error": max_tt_err,

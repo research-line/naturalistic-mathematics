@@ -1,13 +1,15 @@
 # Proof Sheet PS-II-01 — Arithmetic Clock Quotients, Empty-Wave Token Counterwitness, Wigner Barrier, and Eberhard Hyperbola
 
-**Author:** Lukas Geiger · **Date:** 2026-12-26 · **Coverage:** *Naturalistic Mathematics II: Fields, Light, and the Quantum Threshold*, Propositions 1–5 · **Status:** Terminal (proved with explicit counterwitnesses)
+**Author:** LG · **Date:** 2026-12-26 · **Coverage:** *Naturalistic Mathematics II: Fields, Light, and the Quantum Threshold*, Propositions 1–5 · **Status:** Terminal (proved with explicit counterwitnesses)
 
 ---
 
 ## 1. Arithmetic Clock Remainder and Rook-Graph Counterwitness (`Props. II.1–II.2`)
 
 1. *von Mangoldt cyclic remainder:* On an $n$-state cyclic clock ($n\ge 2$), the joint proper coarse readout has period $R(n)=\operatorname{lcm}\{d<n:d\mid n\}$. If $n=p^k$ is a prime power ($p$ prime, $k\ge 1$), every proper divisor divides $p^{k-1}$, so $R(p^k)=p^{k-1}$ and each coarse fiber has size $n/R(n)=p$; if $n$ is divisible by at least two distinct primes, prime-power factors $p_i^{a_i}<n$ belong to proper divisors, so $R(n)=n$ and $n/R(n)=1$. Hence the residual uniform Shannon entropy equals $\ln(n/R(n))=\Lambda(n)$ nats.
-2. *Rook-graph counterwitness ($K_4\square K_4$) and bipartite $K_{3,4}\subset K_7\sqcup K_7$ foil:* Without a $\le 1$ common-neighbor girth condition, local degree and pair-overlap bounds ($\le 2$ common neighbors) fail to isolate disjoint closed $1$-balls: on the $16$-vertex rook graph $\{0,1,2,3\}^2$ (adjacent iff sharing row or column), every vertex has degree $6$ and every distinct pair has $\le 2$ (in fact exactly $2$) common neighbors, yet every closed neighborhood $N[u]$ contains $7$ vertices and every pair of closed neighborhoods intersects in at least $2$ vertices (`0` disjoint closed-ball pairs; likewise $K_{3,4}$ inside $K_7\sqcup K_7$ separates two components with identical degrees while failing local ball disjointness inside each component). $\square$
+2. *Two independent counterwitnesses ($K_4\square K_4$ and $K_{3,4}\subset K_7\sqcup K_7$) for $6$-star assembly (`Prop. II.2(c)`):* Uniqueness of two vertex-disjoint $6$-edge stars among $12$-edge configurations maximizing $P-\lambda D=30-\tfrac{1}{2}U-(\lambda-\tfrac{1}{2})D$ for $\lambda>\tfrac{1}{2}$ on simple $6$-regular graphs requires *both* (i) existence of at least two disjoint closed $1$-balls $N[u]\cap N[v]=\varnothing$ and (ii) at most $2$ common neighbors per distinct vertex pair:
+   - *Dropping (i) fails on the $16$-vertex rook graph $K_4\square K_4$:* every vertex on $\{0,1,2,3\}^2$ has degree $6$ and every distinct pair has exactly $2$ common neighbors, yet $|N[u]|=7$ and $|N[u]\cup N[v]|\le 12<14$, so no two disjoint closed $1$-balls (and hence no two vertex-disjoint $6$-stars) exist.
+   - *Dropping (ii) fails on $K_7\sqcup K_7$:* two vertices in opposite $K_7$ components have disjoint closed $1$-balls, yet any complete bipartite subgraph $K_{3,4}\subset K_7$ inside a single component supplies $3\times 4=12$ active edges each having $s(e)=(3-1)+(4-1)=5$ active neighbors ($U=D=0$, $P-\lambda D=30$), achieving the global maximum $30$ for every $\lambda>\tfrac{1}{2}$ without forming two $6$-edge stars (because the hubs share $4>2$ common neighbors). $\square$
 
 ---
 

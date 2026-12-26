@@ -97,9 +97,10 @@ build/
 lean/.lake/
 *.olean
 
-# Targeted single-file release negations for curated terminal proof sheets
+# Targeted single-file release negations for curated terminal proof sheets (P-007)
 !/supplementary/
 !/supplementary/proof-notes/
+/supplementary/proof-notes/*
 !/supplementary/proof-notes/README.md
 !/supplementary/proof-notes/PS-I-01_Bilateral_Null_Tests_and_Four_Switch_Threshold.md
 !/supplementary/proof-notes/PS-I-02_Seven_Reference_Calibration_and_Crossed_Probes.md

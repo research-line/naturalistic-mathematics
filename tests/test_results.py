@@ -47,6 +47,9 @@ def test_curated_proof_sheets_and_privacy_hygiene() -> None:
     notes_dir = REPO_ROOT / "supplementary" / "proof-notes"
     sheets = sorted(p for p in notes_dir.glob("PS-*.md"))
     assert len(sheets) == 6
+    for sheet in sheets:
+        sheet_head = sheet.read_text(encoding="utf-8").splitlines()[:6]
+        assert any("**Author:** LG" in ln for ln in sheet_head), f"P-007 LG author header missing in {sheet}"
 
     forbidden = [
         "BEWEISNOTIZ",

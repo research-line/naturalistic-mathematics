@@ -12,10 +12,10 @@
       },
       "prop2_3_four_switch_threshold": {
         "constructive_local_rewrite_max_vs_bound_k5": [
-          10,
+          13,
           32
         ],
-        "five_switch_equiv_orders_rewritten": 14,
+        "five_switch_equiv_orders_rewritten_step_invariant": 14,
         "four_switch_full_values": [
           24,
           26
@@ -24,6 +24,10 @@
         "interval_gate_statuses": [
           "CERTIFIED_SEPARATED",
           "OPEN/UNCERTIFIED"
+        ],
+        "noisy_step_jump_le_4mE": [
+          "3599391/10000000000",
+          "3/125"
         ],
         "pair_witness_3_vs_2": [
           3,
@@ -41,14 +45,23 @@
         "volterra_i0_exact": 2.2795853023
       },
       "prop5_6_setkeys_and_calibration": {
+        "certified_seed_and_scale": [
+          212262,
+          1000000000
+        ],
+        "certified_timelike_spacelike_pairs": [
+          242,
+          286
+        ],
         "embedded_7x2_all_mixed_6sets_verified": 77,
         "five_state_uncovered_transient": [
           4
         ],
         "full_24_left_null_quadric_sym6_rank": 20,
-        "full_24x9_rank_W_LR": 6,
+        "full_24x9_rank_K_LR": 6,
         "one_sided_6set_scaling_counterworld_verified": true,
-        "optional_full_972888_checked": 0
+        "optional_full_972888_checked": 0,
+        "worst_case_mixed_coeff_lt_0_01": 0.002862169
       },
       "prop7_8_crossed_probes": {
         "crosstalk_formula_error": 9.71445146547012e-16,
@@ -192,12 +205,14 @@
     },
     {
       "prop1_5_schur_pincer_and_window": {
+        "affine_caustic_fails_reserve_gate": true,
         "center_only_deconv_bias_max": 0.04888488,
+        "curved_sin_caustic_taylor_remainder": 0.5,
         "markov_kron_spurious_eigenvalue": "-5/12",
         "max_flat_three_cut_residual": 3.885780586188048e-15,
         "max_flat_vortex_purified_residual": 0.0,
+        "nonskew_wrong_orientation_residual": 1.0,
         "pincer_finite_delta1_remainder": "1/8",
-        "point_caustic_fails_reserve_gate": true,
         "uniform_window_deconv_residual": 1.6653345369377348e-16
       },
       "prop6_8_holonomy_and_spin2": {
@@ -238,14 +253,16 @@
         "appendix_a_Y_operator_tt_formula_error": 8.95090418262362e-16,
         "const_xi_quartic_obstruction_magnitude": 821.29486272,
         "max_half_step_hopf_error": 2.220446049250313e-16,
+        "max_offshell_3d_umklapp_double_copy_noether_error": 4.898624056620287e-13,
         "max_potential_square_identity_error": 8.881784197001252e-16,
         "regge_16cell_ift_and_signed_hessian": {
-          "eps_0_01_four_signed_odd_eigenvalues": [
+          "eps_0_01_four_directional_odd_rayleigh_eigenvalues": [
             -0.0012040575,
             -0.0012040575,
             -0.0012040575,
             -0.0012040575
           ],
+          "eps_0_01_post_newton_grad_inf_norm": 9.575673587391975e-16,
           "eps_0_01_stationary_r_star": 1.0000000846,
           "flat_radial_second_derivative": 192.000001
         },
