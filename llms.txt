@@ -4,7 +4,7 @@
 
 ## Quick Entry Points for Humans and LLMs
 
-- `README.md` / `README_de.md`: Trilogy overview, Zenodo DOIs, and reproduction commands.
+- `README.md` / `README_de.md`: Trilogy overview, Zenodo DOIs (Part I: `10.5281/zenodo.25657967`, Part II: `10.5281/zenodo.25658021`, Part III: `10.5281/zenodo.25658263`), and reproduction commands.
 - `scripts/run_all_verifications.py`: Deterministic verification runner across Volumes I, II, and III (writes `results/trilogy_verification_summary.json`; SHA-256 fixture parity is enforced by `tests/test_results.py`).
 - `scripts/verify_paper_i.py`: Volume I (*Before the Field*: bilateral null tests, sharp 4-switch B1 threshold 24 vs. 26, step-by-step invariant division-free local B1 factor rewriting, noisy e=4mE perturbation & outward denominator/order interval-propagation gate, midpoint Volterra O(N^-2) convergence, 5-state set-key covering counterwitness, certified rational 33-anchor SEED=212262 rank-6/rank-20 7-reference calibration & exact f_M > 0 6-query counterworlds with `--full-972888` integer-cofactor sweep, and 45-deg / 22.5-deg crossed-probe drift & crosstalk gate).
 - `scripts/verify_paper_ii.py`: Volume II (*Fields, Light, and the Quantum Threshold*: von Mangoldt clock quotient, K_4 box K_4 & K_{3,4} counterwitnesses, empty-wave + binary token vs. 3-mode GHZ contradiction, uniform Wigner Sheppard witness vs. Fock parity, Eberhard loss hyperbola 1/eta_A + 1/eta_B < 3, 4-rung quantization bridge, and full 5-row Table 3 3-ensemble UV entropy / N_cut=48 thermal Helstrom & Chernoff horizon).
