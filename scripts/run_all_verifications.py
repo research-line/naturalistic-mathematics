@@ -42,7 +42,7 @@ def build_trilogy_summary() -> dict[str, Any]:
     raw = {
         "program": "Naturalistic Mathematics",
         "theory": "Operational Theory of Exchange Networks (with Theory of Field Transfer)",
-        "release": "v1.0",
+        "release": "v1.1",
         "volumes": [
             run_volume_i_verification(),
             run_volume_ii_verification(),
