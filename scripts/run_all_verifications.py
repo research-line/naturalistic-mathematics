@@ -1,4 +1,4 @@
-"""Deterministic verification runner for the Naturalistic Mathematics I-III trilogy."""
+"""Deterministic verification runner for the Naturalistic Mathematics I-VI series."""
 
 from __future__ import annotations
 
@@ -16,6 +16,9 @@ if str(REPO_ROOT) not in sys.path:
 from scripts.verify_paper_i import run_volume_i_verification
 from scripts.verify_paper_ii import run_volume_ii_verification
 from scripts.verify_paper_iii import run_volume_iii_verification
+from scripts.verify_paper_iv import run_volume_iv_verification
+from scripts.verify_paper_v import run_volume_v_verification
+from scripts.verify_paper_vi import run_volume_vi_verification
 
 
 def _canonicalize_cross_arch(obj: Any, key: str = "") -> Any:
@@ -49,15 +52,38 @@ def build_trilogy_summary() -> dict[str, Any]:
     return _canonicalize_cross_arch(raw)
 
 
+def build_sequel_summary() -> dict[str, Any]:
+    raw = {
+        "program": "Naturalistic Mathematics",
+        "series_part": "Volumes IV-VI (Arithmetic Clocks, Common Field Geometry, Holographic Resistance)",
+        "release": "v1.0",
+        "volumes": [
+            run_volume_iv_verification(),
+            run_volume_v_verification(),
+            run_volume_vi_verification(),
+        ],
+    }
+    return _canonicalize_cross_arch(raw)
+
+
 def main() -> int:
-    summary = build_trilogy_summary()
-    payload = (json.dumps(summary, indent=2, sort_keys=True) + "\n").encode("utf-8")
-    digest = hashlib.sha256(payload).hexdigest()
     out_dir = REPO_ROOT / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_file = out_dir / "trilogy_verification_summary.json"
-    out_file.write_bytes(payload)
-    print(f"VERIFICATION_OK sha256={digest} path={out_file}")
+
+    trilogy = build_trilogy_summary()
+    trilogy_payload = (json.dumps(trilogy, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    trilogy_sha = hashlib.sha256(trilogy_payload).hexdigest()
+    trilogy_file = out_dir / "trilogy_verification_summary.json"
+    trilogy_file.write_bytes(trilogy_payload)
+
+    sequel = build_sequel_summary()
+    sequel_payload = (json.dumps(sequel, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    sequel_sha = hashlib.sha256(sequel_payload).hexdigest()
+    sequel_file = out_dir / "sequel_verification_summary.json"
+    sequel_file.write_bytes(sequel_payload)
+
+    print(f"TRILOGY_I_III_OK sha256={trilogy_sha} path={trilogy_file}")
+    print(f"SEQUEL_IV_VI_OK  sha256={sequel_sha} path={sequel_file}")
     return 0
 
 

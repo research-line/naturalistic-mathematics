@@ -1,0 +1,243 @@
+{
+  "host": "mac-studio",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.13",
+  "schema": "naturalistic-mathematics.sequel-iv-vi-mac-verification.v2",
+  "volume_iv": {
+    "G_IV_1_apparent_prime_powers_B5_up_to_40": [
+      14,
+      18,
+      21,
+      22,
+      24,
+      26,
+      28,
+      33,
+      34,
+      35,
+      36,
+      38,
+      39,
+      40
+    ],
+    "G_IV_1_checked_n_B_pairs": 16289,
+    "G_IV_2_composite_4x12_leakage_factor": 1,
+    "G_IV_2_frustrated_3cycle_states": [
+      24,
+      0
+    ],
+    "G_IV_2_heterogeneous_2_2_3_triangle_states": 18,
+    "G_IV_2_pure_4x9_hidden_factor": 6,
+    "G_IV_3_bhattacharyya_exponent": 0.304662,
+    "G_IV_3_fano_lower_bound_exact_m3_eps025": 2.384195,
+    "G_IV_3_fano_lower_bound_h2_alpha_m3_eps025": 2.328344,
+    "G_IV_3_fano_lower_bound_ln2_relaxed_m3_eps025": 0.9657,
+    "G_IV_3_fano_required_integer_samples": 3,
+    "G_IV_3_shannon_entropy_margin_over_min_floor": 0.15194362,
+    "G_IV_4_horizon_table": {
+      "12": {
+        "R": 12,
+        "T_adaptive_with_coarse": 0,
+        "T_fixed_with_coarse": 0,
+        "T_no_coarse_adaptive": 11
+      },
+      "16": {
+        "R": 8,
+        "T_adaptive_with_coarse": 1,
+        "T_fixed_with_coarse": 8,
+        "T_no_coarse_adaptive": 15
+      },
+      "2": {
+        "R": 1,
+        "T_adaptive_with_coarse": 1,
+        "T_fixed_with_coarse": 1,
+        "T_no_coarse_adaptive": 1
+      },
+      "4": {
+        "R": 2,
+        "T_adaptive_with_coarse": 1,
+        "T_fixed_with_coarse": 2,
+        "T_no_coarse_adaptive": 3
+      },
+      "6": {
+        "R": 6,
+        "T_adaptive_with_coarse": 0,
+        "T_fixed_with_coarse": 0,
+        "T_no_coarse_adaptive": 5
+      },
+      "8": {
+        "R": 4,
+        "T_adaptive_with_coarse": 1,
+        "T_fixed_with_coarse": 4,
+        "T_no_coarse_adaptive": 7
+      },
+      "9": {
+        "R": 3,
+        "T_adaptive_with_coarse": 2,
+        "T_fixed_with_coarse": 6,
+        "T_no_coarse_adaptive": 8
+      }
+    },
+    "G_IV_5_max_composite_calibrated_error": 7.105427357601002e-15,
+    "G_IV_5_max_uncalibrated_bias_attained_at_n": 31,
+    "G_IV_5_max_uncalibrated_per_chord_bias": 2.794944
+  },
+  "volume_v": {
+    "Z0_max_flat_holonomy_defect": 4.551914400963142e-15,
+    "Z0_max_metric_gauge_defect": 5.10702591327572e-15,
+    "Z1_maxwell_vs_scalar_conformal_weights": [
+      1.0,
+      5.5225
+    ],
+    "Z2_diagonal_only_foil_rel_error": 0.3333333333,
+    "Z2_max_sheared_principal_symbol_spread": 4.336808689942018e-18,
+    "Z3_cotton_c11_c22": [
+      0.04,
+      -0.04
+    ],
+    "Z3_flat_control_macro_schur_norm": 9.813077866773595e-18,
+    "Z3_midpoint_gram_min_eigenvalue": 1.20791096,
+    "Z3_three_cut_unimproved_vs_symanzik_rel_diff": [
+      0.0005345483430267746,
+      1.709680175312815e-07
+    ],
+    "Z4_maxwell_vs_spin_helicity_splitting": [
+      0.0,
+      0.7
+    ],
+    "Z4_weizenboeck_torsion_norm": 0.4949747468,
+    "Z5_birefringence_scaling_ratio_020_to_010": 15.938289,
+    "Z5_birefringence_table": {
+      "0.05": {
+        "symanzik_directional_anisotropy": 2.603746873663937e-08,
+        "symanzik_species_birefringence": 1.7897882287343236e-07,
+        "unimproved_directional_anisotropy": 6.94415509726598e-05,
+        "unimproved_species_birefringence": 0.0003124511749266201
+      },
+      "0.10": {
+        "symanzik_directional_anisotropy": 4.163980700244707e-07,
+        "symanzik_species_birefringence": 2.8608963230647433e-06,
+        "unimproved_directional_anisotropy": 0.0002777314844667478,
+        "unimproved_species_birefringence": 0.0012492189452850688
+      },
+      "0.20": {
+        "symanzik_directional_anisotropy": 6.64949317186192e-06,
+        "symanzik_species_birefringence": 4.5597791392903986e-05,
+        "unimproved_directional_anisotropy": 0.0011103705614071702,
+        "unimproved_species_birefringence": 0.0049875124929754655
+      },
+      "0.40": {
+        "symanzik_directional_anisotropy": 0.00010557182520265496,
+        "symanzik_species_birefringence": 0.0007183672775530336,
+        "unimproved_directional_anisotropy": 0.004432604813728647,
+        "unimproved_species_birefringence": 0.01980079820367986
+      }
+    }
+  },
+  "volume_vi": {
+    "G_VI_1_min_observed_random_ratio": 0.502874,
+    "G_VI_1_random_partitions_checked": 1550,
+    "G_VI_1_star_kron_to_mincut_ratios": {
+      "3": [
+        0.666667,
+        0.666667
+      ],
+      "4": [
+        0.75,
+        0.5,
+        0.75
+      ],
+      "5": [
+        0.8,
+        0.6,
+        0.6,
+        0.8
+      ],
+      "6": [
+        0.833333,
+        0.666667,
+        0.5,
+        0.666667,
+        0.833333
+      ],
+      "8": [
+        0.875,
+        0.75,
+        0.625,
+        0.5,
+        0.625,
+        0.75,
+        0.875
+      ]
+    },
+    "G_VI_2_boolean_cube_strict_contraction_pairs": 20,
+    "G_VI_2_max_random_graph_i3_cut": 0.0,
+    "G_VI_2b_ame43_i3_value": -2.19722458,
+    "G_VI_2b_ame43_max_rt_entropy_defect": 2.220446049250313e-16,
+    "G_VI_2b_ame43_ordered_bijections_verified": 12,
+    "G_VI_3_gaussian_k14_i3_vs_omega0": {
+      "0.005": 1.6672134,
+      "0.020": 1.00857741,
+      "0.100": 0.36374595,
+      "0.500": 0.04186731,
+      "1.000": 0.00928165,
+      "2.500": 0.00076623,
+      "5.000": 7.189e-05
+    },
+    "G_VI_3_gaussian_k14_pinned_bath_i3_w0_zero": 0.05669232,
+    "G_VI_4_dynamic_admittance_max_param_error": 1.3322676295501878e-15,
+    "G_VI_5_concentric_fan_arc_cuts": {
+      "12": {
+        "kron_cut": 5.869,
+        "min_cut": 14.0,
+        "ratio": 0.419216
+      },
+      "2": {
+        "kron_cut": 3.9726,
+        "min_cut": 5.0,
+        "ratio": 0.794528
+      },
+      "20": {
+        "kron_cut": 6.1073,
+        "min_cut": 16.0,
+        "ratio": 0.381708
+      },
+      "4": {
+        "kron_cut": 4.7734,
+        "min_cut": 8.0,
+        "ratio": 0.596676
+      },
+      "8": {
+        "kron_cut": 5.5262,
+        "min_cut": 12.0,
+        "ratio": 0.460517
+      }
+    },
+    "G_VI_5_concentric_fan_interior_degree_range": [
+      5,
+      7
+    ],
+    "G_VI_5_euclidean_10x10_arc_cuts": {
+      "12": {
+        "kron_cut": 4.273,
+        "min_cut": 12.0
+      },
+      "18": {
+        "kron_cut": 4.8781,
+        "min_cut": 18.0
+      },
+      "2": {
+        "kron_cut": 2.6978,
+        "min_cut": 3.0
+      },
+      "4": {
+        "kron_cut": 3.4609,
+        "min_cut": 5.0
+      },
+      "8": {
+        "kron_cut": 4.3231,
+        "min_cut": 9.0
+      }
+    }
+  }
+}

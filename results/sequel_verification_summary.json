@@ -1,0 +1,262 @@
+{
+  "program": "Naturalistic Mathematics",
+  "release": "v1.0",
+  "series_part": "Volumes IV-VI (Arithmetic Clocks, Common Field Geometry, Holographic Resistance)",
+  "volumes": [
+    {
+      "prop1_continuation_quotients": {
+        "surjective_homomorphisms_verified_n2_to_7": 162,
+        "z6_half_arc_foil_resolved_states": 6
+      },
+      "prop2_band_limited_hierarchy": {
+        "apparent_prime_powers_B5_up_to_40": [
+          14,
+          18,
+          21,
+          22,
+          24,
+          26,
+          28,
+          33,
+          34,
+          35,
+          36,
+          38,
+          39,
+          40
+        ],
+        "checked_n_B_pairs": 16289,
+        "half_period_pairs_checked": 8368,
+        "mixed_composite_pairs_checked": 12165,
+        "ng_iv_02_pairing_table_127_shift_valid": true
+      },
+      "prop3_multiclock_networks": {
+        "composite_4x12_global_fibers_by_g": {
+          "1": 2,
+          "2": 2,
+          "4": 1
+        },
+        "heterogeneous_2_2_3_triangle_states_and_orbits": [
+          18,
+          3
+        ],
+        "pure_4x9_global_fiber": 6,
+        "uniform_3cycle_states_unfrust_vs_frust": [
+          24,
+          0
+        ]
+      },
+      "prop4_noisy_priors_and_ml": {
+        "asymmetric_shannon_margin": 0.061741,
+        "bhattacharyya_exponent_and_t13_bound": [
+          0.304662,
+          0.038103
+        ],
+        "exact_ml_min_samples_uniform_vs_strict_ties": [
+          6,
+          7
+        ],
+        "exact_ml_pe6_uniform_tie": 0.049957,
+        "exact_ml_pe7_strict_tie": 0.048927,
+        "fano_lower_bound_exact": 2.384195,
+        "symmetric_shannon_margin": 0.15194362
+      },
+      "prop5_contact_horizons": {
+        "horizon_triples_n_2_3_4_6_8_9_12_16": {
+          "12": [
+            11,
+            0,
+            0
+          ],
+          "16": [
+            15,
+            8,
+            1
+          ],
+          "2": [
+            1,
+            1,
+            1
+          ],
+          "3": [
+            2,
+            2,
+            2
+          ],
+          "4": [
+            3,
+            2,
+            1
+          ],
+          "6": [
+            5,
+            0,
+            0
+          ],
+          "8": [
+            7,
+            4,
+            1
+          ],
+          "9": [
+            8,
+            6,
+            2
+          ]
+        }
+      },
+      "prop6_cyclotomic_calibration": {
+        "binary64_eta083_subnormal_and_zero_d": [
+          3803,
+          4001
+        ],
+        "cov_m5_m6_over_sigma2": -0.25,
+        "max_calibrated_error": 0.0,
+        "max_uncalibrated_bias_and_n": [
+          2.794944,
+          31
+        ],
+        "var_reuse_n4_ref6_vs_ref12": [
+          1.0,
+          1.25
+        ]
+      },
+      "title": "Arithmetic Clocks and Hidden Information",
+      "volume": "IV"
+    },
+    {
+      "prop1_z0_z1_gauge_and_conformal": {
+        "conformal_weights_maxwell_vs_scalar": [
+          1.0,
+          5.5225
+        ],
+        "max_flat_holonomy_defect": 0.0,
+        "max_metric_gauge_defect": 0.0
+      },
+      "prop2_z2_sheared_four_sector_universality": {
+        "diagonal_hodge_w2_and_c_defects": [
+          0.333333333,
+          0.18350342
+        ],
+        "max_four_sector_principal_symbol_spread": 0.0,
+        "max_spin2_6x6_symmetry_defect": 0.0,
+        "partial_star1_split_ratio": 0.5
+      },
+      "prop3_z3_cotton_york_schur_tomography": {
+        "cotton_c11_c22_lin": [
+          0.04,
+          -0.04
+        ],
+        "flat_control_schur_norm": 0.0,
+        "full_step_to_eikonal_rel_err_unimp_vs_sym": [
+          0.000534548,
+          1.71e-07
+        ],
+        "half_vs_full_species_rel_gap_unimp_vs_sym": [
+          0.000400943,
+          1.47e-07
+        ],
+        "midpoint_gram_min_eig": 1.20791096
+      },
+      "prop4_5_6_torsion_symanzik_and_r11": {
+        "r11_max_corner_noise_vs_analytic_bound": [
+          0.00025245,
+          0.00045583
+        ],
+        "r11_uncal_leak_vs_cal_noiseless": [
+          0.16575,
+          0.0
+        ],
+        "z4_torsion_norm_and_helicity_gap": [
+          0.494974747,
+          0.7
+        ],
+        "z5_octave_ratios_040_down_to_0025": [
+          15.754431,
+          15.938289,
+          15.984552,
+          15.996137
+        ]
+      },
+      "title": "One Common Geometry for Different Fields",
+      "volume": "V"
+    },
+    {
+      "prop3_ame43_and_gaussian_i3": {
+        "ame43_max_rt_defect": 0.0,
+        "ame43_single_qutrit_marginal_deviation": 0.0,
+        "gaussian_4mode_pinned_i3_w0_zero": 0.05669232,
+        "gaussian_5mode_s123_minus_s1_at_w0_1": 0.06768124,
+        "pure_4mode_kron_7grid_i3": [
+          1.69798633,
+          1.03549042,
+          0.3765402,
+          0.03895622,
+          0.0066917,
+          0.00029778,
+          2.075e-05
+        ],
+        "pure_4mode_kron_i3_at_w20_vs_3ln43_over_64w4": [
+          8.4e-08,
+          8.4e-08
+        ]
+      },
+      "prop4_dynamic_admittance": {
+        "max_single_hub_param_error": 0.0,
+        "ng_vi_03_two_hub_terminal0_min_cuts": [
+          8,
+          9
+        ],
+        "tau_condition_factor_kappa_rel": 5.866667
+      },
+      "prop5_boundary_scaling_and_foils": {
+        "euc10_kron_profile_8_9_10_11_12_18": [
+          4.3231,
+          4.6527,
+          4.6527,
+          4.3779,
+          4.273,
+          4.8781
+        ],
+        "grid_half_perimeter_min_cuts_L_6_to_12": {
+          "10": 10,
+          "11": 12,
+          "12": 12,
+          "6": 6,
+          "7": 8,
+          "8": 8,
+          "9": 10
+        },
+        "single_hub_wheel_n20_deg20_linear_cut": 12,
+        "wheel_fan_half_perimeter_cuts_R_2_3_4_5": {
+          "2": [
+            10,
+            8
+          ],
+          "3": [
+            20,
+            12
+          ],
+          "4": [
+            40,
+            16
+          ],
+          "5": [
+            80,
+            20
+          ]
+        }
+      },
+      "props1_2_kron_and_uncrossing": {
+        "boolean_cube_defect_histogram": {
+          "0": 44,
+          "2": 20
+        },
+        "random_partitions_checked": 744,
+        "star_sensitivity_witness_i3_at_3_minus_0125": -0.125
+      },
+      "title": "Resistance, Information, and Holographic Geometry",
+      "volume": "VI"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 @echo off
-REM Deterministic verification launcher for Naturalistic Mathematics I-III
+REM Deterministic verification launcher for Naturalistic Mathematics I-VI
 REM Pure ASCII batch launcher (Policy P-022)
 setlocal
 set PYTHONIOENCODING=utf-8

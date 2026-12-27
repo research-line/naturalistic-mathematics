@@ -22,6 +22,27 @@
       "proof_sha256": "0f1600428a98000ed59b7d254c6d7d47e6fb8bba5a33db820a2ce42fa7cb2ebb",
       "spec_relpath": "lean/ResearchProofs/Projects/VdfPaperIII/Spec.lean",
       "spec_sha256": "a65584039b06a29572a7cd979462ab2d79a0af6a900251a501d1d42f03316143"
+    },
+    {
+      "package": "VdfPaperIV",
+      "proof_relpath": "lean/ResearchProofs/Projects/VdfPaperIV/Proof.lean",
+      "proof_sha256": "b5a49cbb3696289243a3e42b5610b790cd2696791b57ff035b82f17a60dad8dd",
+      "spec_relpath": "lean/ResearchProofs/Projects/VdfPaperIV/Spec.lean",
+      "spec_sha256": "9edb747c14366e506f8c8edd2e940e872076c9d3f9af1d30eb0bfc7940d9a219"
+    },
+    {
+      "package": "VdfPaperV",
+      "proof_relpath": "lean/ResearchProofs/Projects/VdfPaperV/Proof.lean",
+      "proof_sha256": "df6dd8a5b3ff7b6af5ecba9efbf8e871cc8c96f6152988c7ea239976366ee0ee",
+      "spec_relpath": "lean/ResearchProofs/Projects/VdfPaperV/Spec.lean",
+      "spec_sha256": "f857ac989a97c6fd94c45fc571e9e5f4f3299397d5504b91a3b1a00f49889ec1"
+    },
+    {
+      "package": "VdfPaperVI",
+      "proof_relpath": "lean/ResearchProofs/Projects/VdfPaperVI/Proof.lean",
+      "proof_sha256": "bf585854db259b2476df0ef706315e10aa788e0469768d72b5988c7af274b7aa",
+      "spec_relpath": "lean/ResearchProofs/Projects/VdfPaperVI/Spec.lean",
+      "spec_sha256": "e5414e27e204d8559f4eeb013c33b86518318c73da9cbd3ecf0830b6b81e347a"
     }
   ],
   "schema": "naturalistic-mathematics.lean-verification-manifest.v1",
@@ -241,6 +262,168 @@
       "theorem": "ResearchProofs.Projects.VdfPaperIII.vdf_III_three_cut_schur_pincer_and_window_deconvolution",
       "verdict": "PASS",
       "verified_at_utc": "2026-12-26T05:36:58Z"
+    },
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperIV.Proof",
+      "project": "vdf-paper-iv",
+      "proof_sha256": "b5a49cbb3696289243a3e42b5610b790cd2696791b57ff035b82f17a60dad8dd",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "9edb747c14366e506f8c8edd2e940e872076c9d3f9af1d30eb0bfc7940d9a219",
+      "theorem": "ResearchProofs.Projects.VdfPaperIV.vdf_IV_band_limited_clock_hierarchy_and_half_period_convergence",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T11:54:01Z"
+    },
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperIV.Proof",
+      "project": "vdf-paper-iv",
+      "proof_sha256": "b5a49cbb3696289243a3e42b5610b790cd2696791b57ff035b82f17a60dad8dd",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "9edb747c14366e506f8c8edd2e940e872076c9d3f9af1d30eb0bfc7940d9a219",
+      "theorem": "ResearchProofs.Projects.VdfPaperIV.vdf_IV_moebius_gain_cancellation_and_composite_loss_calibration",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T11:54:53Z"
+    },
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperIV.Proof",
+      "project": "vdf-paper-iv",
+      "proof_sha256": "b5a49cbb3696289243a3e42b5610b790cd2696791b57ff035b82f17a60dad8dd",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "9edb747c14366e506f8c8edd2e940e872076c9d3f9af1d30eb0bfc7940d9a219",
+      "theorem": "ResearchProofs.Projects.VdfPaperIV.vdf_IV_multiclock_composite_leakage_and_holonomy_frustration",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T11:54:34Z"
+    },
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperV.Proof",
+      "project": "vdf-paper-v",
+      "proof_sha256": "df6dd8a5b3ff7b6af5ecba9efbf8e871cc8c96f6152988c7ea239976366ee0ee",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "f857ac989a97c6fd94c45fc571e9e5f4f3299397d5504b91a3b1a00f49889ec1",
+      "theorem": "ResearchProofs.Projects.VdfPaperV.vdf_V_cartan_wilson_so3_metric_invariance_and_conformal_fork",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T12:43:56Z"
+    },
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperV.Proof",
+      "project": "vdf-paper-v",
+      "proof_sha256": "df6dd8a5b3ff7b6af5ecba9efbf8e871cc8c96f6152988c7ea239976366ee0ee",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "f857ac989a97c6fd94c45fc571e9e5f4f3299397d5504b91a3b1a00f49889ec1",
+      "theorem": "ResearchProofs.Projects.VdfPaperV.vdf_V_sheared_principal_symbol_universality",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T12:44:34Z"
+    },
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperV.Proof",
+      "project": "vdf-paper-v",
+      "proof_sha256": "df6dd8a5b3ff7b6af5ecba9efbf8e871cc8c96f6152988c7ea239976366ee0ee",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "f857ac989a97c6fd94c45fc571e9e5f4f3299397d5504b91a3b1a00f49889ec1",
+      "theorem": "ResearchProofs.Projects.VdfPaperV.vdf_V_weizenboeck_torsion_fork_and_symanzik_quartic_cancellation",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T12:44:58Z"
+    },
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperVI.Proof",
+      "project": "vdf-paper-vi",
+      "proof_sha256": "bf585854db259b2476df0ef706315e10aa788e0469768d72b5988c7af274b7aa",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "e5414e27e204d8559f4eeb013c33b86518318c73da9cbd3ecf0830b6b81e347a",
+      "theorem": "ResearchProofs.Projects.VdfPaperVI.vdf_VI_ame43_latin_square_bijection_and_dynamic_admittance_separation",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T13:04:02Z"
+    },
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperVI.Proof",
+      "project": "vdf-paper-vi",
+      "proof_sha256": "bf585854db259b2476df0ef706315e10aa788e0469768d72b5988c7af274b7aa",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "e5414e27e204d8559f4eeb013c33b86518318c73da9cbd3ecf0830b6b81e347a",
+      "theorem": "ResearchProofs.Projects.VdfPaperVI.vdf_VI_four_region_cut_uncrossing_and_mmi_nonpositivity",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T13:03:32Z"
+    },
+    {
+      "axioms_found": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "disallowed_axioms": [],
+      "kernel_replay_returncode": 0,
+      "kernel_replay_tool": "leanchecker",
+      "module": "ResearchProofs.Projects.VdfPaperVI.Proof",
+      "project": "vdf-paper-vi",
+      "proof_sha256": "bf585854db259b2476df0ef706315e10aa788e0469768d72b5988c7af274b7aa",
+      "sorry_or_admit_hits": [],
+      "spec_sha256": "e5414e27e204d8559f4eeb013c33b86518318c73da9cbd3ecf0830b6b81e347a",
+      "theorem": "ResearchProofs.Projects.VdfPaperVI.vdf_VI_kron_dirichlet_relaxation_and_strict_star_deficit",
+      "verdict": "PASS",
+      "verified_at_utc": "2026-12-26T13:03:09Z"
     }
   ]
 }
