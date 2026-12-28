@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+from decimal import ROUND_CEILING, Context
 from pathlib import Path
 from typing import Any
 
@@ -20,18 +21,45 @@ from scripts.verify_paper_iv import run_volume_iv_verification
 from scripts.verify_paper_v import run_volume_v_verification
 from scripts.verify_paper_vi import run_volume_vi_verification
 
+_POSITIVE_CERTIFICATE_KEYS = {
+    "max_primitive_chord_product_error",
+    "max_helstrom_decision_error_trunc_bound_ncut48",
+    "max_helstrom_trace_norm_trunc_bound_ncut48",
+    "max_helstrom_ncut48_vs_64_diff",
+}
+_CEIL_6SIG_CTX = Context(prec=6, rounding=ROUND_CEILING)
 
-def _canonicalize_cross_arch(obj: Any, key: str = "") -> Any:
-    """Canonicalize sub-1e-12 floating-point cancellation residuals and 9-decimal
-    floats after all native-precision assertions have passed, guaranteeing
-    bit-identical JSON and SHA-256 digests across x86_64 and arm64."""
+
+def _ceil_positive_6sig(val: float) -> float:
+    """Conservatively round a positive error/truncation certificate upward to 6
+    significant decimal digits (>= val) so small positive upper bounds are never
+    clamped to 0.0 while remaining bit-identical across x86_64 and arm64."""
+    if val <= 0.0:
+        return 0.0
+    return float(str(_CEIL_6SIG_CTX.create_decimal_from_float(val)))
+
+
+def _canonicalize_cross_arch(obj: Any, key: str = "", preserve_certificates: bool = False) -> Any:
+    """Canonicalize exact-zero floating-point cancellation residuals and 9-decimal
+    floats after all native-precision assertions have passed, while preserving
+    conservative 6-significant-digit upper bounds on positive certificate fields
+    when preserve_certificates=True, guaranteeing bit-identical JSON and SHA-256
+    digests across x86_64 and arm64."""
     if isinstance(obj, dict):
-        return {k: _canonicalize_cross_arch(v, k) for k, v in obj.items()}
+        return {
+            k: _canonicalize_cross_arch(v, k, preserve_certificates=preserve_certificates)
+            for k, v in obj.items()
+        }
     if isinstance(obj, list):
-        return [_canonicalize_cross_arch(v, key) for v in obj]
+        return [
+            _canonicalize_cross_arch(v, key, preserve_certificates=preserve_certificates)
+            for v in obj
+        ]
     if isinstance(obj, float):
         if key == "cauchy_rational_bracket_width_1e20":
             return obj
+        if preserve_certificates and key in _POSITIVE_CERTIFICATE_KEYS:
+            return _ceil_positive_6sig(obj)
         if abs(obj) < 1e-12:
             return 0.0
         return round(obj, 9)
@@ -49,7 +77,7 @@ def build_trilogy_summary() -> dict[str, Any]:
             run_volume_iii_verification(),
         ],
     }
-    return _canonicalize_cross_arch(raw)
+    return _canonicalize_cross_arch(raw, preserve_certificates=True)
 
 
 def build_sequel_summary() -> dict[str, Any]:

@@ -94,7 +94,7 @@
         "four_ring_critical_absorption_qc": 0.185406947,
         "holding_power_ratio_over_ln2": 9.0,
         "k34_in_k7_disjoint_union_verified": true,
-        "max_primitive_chord_product_error": 0.0,
+        "max_primitive_chord_product_error": 1.285e-11,
         "mixed_composite_unit_ratios_up_to_36": 17,
         "pointer_12x5_minimal_dfa_states": [
           3,
@@ -174,8 +174,9 @@
           1164.9512,
           1170.2504
         ],
-        "max_helstrom_ncut48_vs_64_diff": 0.0,
-        "max_helstrom_trace_truncation_bound_ncut48": 0.0,
+        "max_helstrom_decision_error_trunc_bound_ncut48": 7.4434e-13,
+        "max_helstrom_ncut48_vs_64_diff": 1.54655e-13,
+        "max_helstrom_trace_norm_trunc_bound_ncut48": 2.97736e-12,
         "thermal_horizon_table3_rows": [
           {
             "chernoff_upper": 0.466322,
@@ -255,7 +256,9 @@
         "conformal_skew_mixing_on_i2_deflection": 0.0,
         "crosstalk_deflection_formula_error": 0.0,
         "equiareal_wave_major_eig_at_half": 2.24059624,
+        "equiareal_wave_major_semiaxis_at_half": 1.49686213,
         "four_encounter_gauss_bonnet_error": 0.0,
+        "max_equiareal_det_gram_diff": 0.0,
         "max_equiareal_shear_area_diff": 0.0,
         "r_theta_pi4_sign_check": -0.75,
         "three_clock_common_drift_bias": 0.495
@@ -266,6 +269,8 @@
         "curved_3d_pincer_dyadic_ratio": 3.902,
         "curved_sin_caustic_taylor_remainder": 0.5,
         "curved_sin_strengthened_gate_rejects": true,
+        "flat_triangle_pump_gram_schur_residual": 0.0,
+        "floquet_detailed_balance_triangle_pump_current": -0.00470424,
         "hinge_rational_interior_roots": [
           "3/5",
           "117/125"
@@ -280,11 +285,12 @@
         "nonskew_wrong_orientation_residual": 1.0,
         "pincer_finite_delta1_remainder": "1/8",
         "sharp_gram_perturbation_factor": 2.5,
-        "stochastic_pump_ng_m39_circulation": -0.001148,
+        "stroboscopic_kernel_ng_m39_circulation": -0.001148,
         "table_ii_benchmarks": {
           "row1_eta_nom_delta1": 0.00896383,
           "row1_eta_nom_micro": 4.62e-07,
-          "row1_min_512_corner_eta": 0.007032,
+          "row1_min_512_corner_eta": 0.007031,
+          "row1_min_512_corner_eta_crossover": 0.00703167,
           "row1_vortex_free_gain": 19404.35,
           "row1_vortex_free_lambda_min": -0.14234,
           "row2_eta_nom_delta1": 0.01429944,
@@ -306,6 +312,7 @@
       "prop6_8_holonomy_and_spin2": {
         "collocated_checkerboard_zero_corners_d3": 7,
         "degree6_star_collective_leakage_sq": 1.5,
+        "fcc_prestressed_cauchy_gap": -0.4,
         "irregular_flat_roots": {
           "m5_alpha_star": 1.060584,
           "m6_alpha_star": 0.544045,
@@ -317,6 +324,7 @@
           "1/3",
           "1/6"
         ],
+        "sc_fcc_twoshell_max_group_velocity": 0.97492791,
         "spin2_dimension_table": {
           "d3": {
             "gamma_lat": "1",
@@ -369,6 +377,7 @@
         "max_half_step_hopf_error": 0.0,
         "max_offshell_3d_umklapp_double_copy_noether_error": 0.0,
         "max_potential_square_identity_error": 0.0,
+        "pos_4cubed_offshell_noether_error": 0.0,
         "regge_16cell_ift_and_signed_hessian": {
           "eps_0_01_four_directional_odd_rayleigh_eigenvalues": [
             -0.001204056,

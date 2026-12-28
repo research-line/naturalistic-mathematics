@@ -8,7 +8,7 @@ the Python standard library:
   automaton (3 states over {A,B} vs. 15 states over {A,B,Y}).
 - Prop. 2(a)-(c): 4-ring 4x4 Gauss-Jordan arrival profile vs. closed form u(q), v(q), critical
   absorption q_c, 3D isometric embedding coordinates, stationary holding power (0 vs. 9 ln 2)
-  with passive & effective-bath cross-ratio invariance, 12-edge identity 2P-60=D-U, 16-vertex
+  with passive reversed-bias equilibrium bath cross-ratio invariance, 12-edge identity 2P-60=D-U, 16-vertex
   rook graph K_4 box K_4, explicit K_{3,4} subset K_7 + K_7 graph counterwitness, and distance-2
   overlapping 6-stars on the 6-regular 5x5 triangular torus.
 - Prop. 3(a)-(b): Classical complex random-field visibility-coincidence bound V^2 <= g_{AB}^{(2)}(0),
@@ -27,8 +27,8 @@ the Python standard library:
   D(rho_tilde(vartheta, lambda) || rho_beta) across dephasing lambda in [0, 1].
 - Prop. 8(a)-(b): Complete 5-row Table 3 three-ensemble UV entropy chain (plus high-N adaptive
   canonical solver check at N=100,000) and N_cut=48 vs. N_cut=64 displaced-thermal Helstrom
-  discrimination with rigorous trace-norm truncation certificate < 1e-10 and independent
-  zero-temperature Jacobi cross-check.
+  discrimination with monotonically sound trace-norm (< 1e-10) and decision-error (< 1e-12)
+  truncation certificates and independent zero-temperature Jacobi cross-check.
 """
 
 from __future__ import annotations
@@ -207,7 +207,9 @@ def verify_clocks_and_rook_counterwitness() -> dict[str, Any]:
     if not (r_sub < math.sqrt(2.0) < ratio_vu(0.30)[2] and max(side_err, diag_err) < 1e-15):
         raise AssertionError("4-ring 3D folded-rhombus embedding check failed")
 
-    # Prop. 2(b): Holding power 0 vs 9 ln 2 and passive/effective bath cross-ratio invariance
+    # Prop. 2(b): Holding power 0 vs 9 ln 2 and passive reversed-bias equilibrium bath cross-ratio invariance
+    # (C(kap; gamma', h') == C(kap; gamma, h) for all kap > 0 iff gamma' == gamma and cosh(h') == cosh(h),
+    # i.e. equilibrium contrast x_eq = tanh(h') satisfies |x_eq| == tanh(|h|))
     h_bias = math.log(2.0)
     x_contrast = 0.6
     j_eq = 1.0 * math.cosh(h_bias) * (x_contrast - math.tanh(h_bias))
@@ -217,7 +219,7 @@ def verify_clocks_and_rook_counterwitness() -> dict[str, Any]:
     if abs(j_eq) > 1e-15 or abs(j_act - 1.5) > 1e-15 or abs(p_min_act - 9.0 * math.log(2.0)) > 1e-14:
         raise AssertionError("Holding-power witness mismatch")
     for kap in (0.4, 1.0, 2.7):
-        # Explicit 2x2 inverse of (kap*I + L_bath) for +h and -h
+        # Explicit 2x2 inverse of (kap*I + L_bath) for +h (equilibrium x=+0.6) and -h (active x=+0.6)
         for sgn in (1.0, -1.0):
             hb = sgn * h_bias
             km, kp = math.exp(-hb), math.exp(hb)
@@ -226,6 +228,9 @@ def verify_clocks_and_rook_counterwitness() -> dict[str, Any]:
             cr = (p_mat[0][0] * p_mat[1][1]) / (p_mat[0][1] * p_mat[1][0])
             if abs(cr - (1.0 + 2.0 * kap * math.cosh(h_bias) + kap * kap)) > 1e-14:
                 raise AssertionError("2x2 passive first-arrival cross-ratio mismatch")
+        # Confirm non-matching contrast (e.g. h=0 vs equilibrium x=0.6 at same gamma=1) differs:
+        if abs((1.0 + 2.0 * kap * 1.0 + kap * kap) - (1.0 + 2.0 * kap * math.cosh(h_bias) + kap * kap)) < 0.1:
+            raise AssertionError("Unmatched equilibrium contrast unexpectedly coincided with C(kap)")
 
     # Prop. 2(c): 16-vertex rook graph K_4 box K_4 counterwitness
     verts = [(i, j) for i in range(4) for j in range(4)]
@@ -455,9 +460,10 @@ def tmsv_damped_parity_chsh(eta_a: float, eta_b: float, r: float) -> float:
 
 
 def _bs_two_excitation_coincidence(c2_weight: float, theta: float) -> float:
-    """Exact M=2 sector P_{1,1}(theta) via explicit 3x3 matrix exponential exp(theta * K)
-    of K = -2i * J_y = -(a_A^dagger a_B - a_B^dagger a_A) on {|2,0>, |1,1>, |0,2>},
-    cross-checked against the analytical formula cos^2(sqrt(2*c2)*theta).
+    """Exact M=2 sector P_{1,1}(theta) for N_max >= 2 via explicit 3x3 matrix exponential
+    exp(theta * K) of K = -2i * J_y = -(a_A^dagger a_B - a_B^dagger a_A) on {|2,0>, |1,1>, |0,2>},
+    cross-checked against cos^2(sqrt(2*c2)*theta) (at Pauli truncation N_max = 1, c2 = 0, the physical
+    1D block span{|1,1>} has J_y|1,1> = 0 and P_{1,1}(theta) = 1, matched by uncoupled zero-weight slots).
     """
     sc = math.sqrt(c2_weight)
     # In basis (|2,0>, |1,1>, |0,2>), K|1,1> = (-sc, 0, +sc), K|2,0> = (0, +sc, 0), K|0,2> = (0, -sc, 0)
@@ -506,7 +512,7 @@ def verify_eberhard_loss_and_four_rung_bridge() -> dict[str, Any]:
     if max_sub_chsh > 2.0 + 1e-12:
         raise AssertionError(f"Sub-hyperbola point exceeded 2: {max_sub_chsh}")
 
-    # Include near-boundary (0.67, 0.67) certified via adaptive analytical scale r_*(a,b)!
+    # Include near-boundary (0.67, 0.67) evaluated via analytical scale r_*(a,b)
     sup_hyperbola_pairs = [(0.67, 0.67), (0.70, 0.70), (0.55, 0.90), (0.85, 0.85)]
     sup_witnesses = []
     for ea, eb in sup_hyperbola_pairs:
@@ -574,6 +580,28 @@ def verify_eberhard_loss_and_four_rung_bridge() -> dict[str, Any]:
     one_arm_fail_hom_gap = ua_f * ub_f + 0.5 * db_f * ua_f * ea_f + 0.5 * da_f * ub_f * eb_f
     if not (max_single_cov < 0.0 and min_hom_dark_gap > 0.0 and abs(one_arm_fail_hom_gap - 0.25) < 1e-15):
         raise AssertionError("Dark-count sign persistence check failed")
+
+    # Verify exact chi-square / Pinsker lower bound and paired-window Hoeffding upper bound
+    # against marginal-matched independent classical clicks Q_0 at p_A=p_B=1/2, d_A=0.2, d_B=0.3, eta_A=eta_B=0.05
+    pa_q, pb_q, da_q, db_q, ea_q, eb_q = 0.5, 0.5, 0.2, 0.3, 0.05, 0.05
+    ua_q, ub_q = (1.0 - da_q) * ea_q, (1.0 - db_q) * eb_q
+    ma_q, mb_q = da_q + pa_q * ua_q, db_q + pb_q * ub_q
+    cov_q = -pa_q * pb_q * ua_q * ub_q
+    p11_q = da_q * db_q + pa_q * ua_q * db_q + pb_q * ub_q * da_q
+    p_h1_table = [
+        ((1.0 - ma_q) - (mb_q - p11_q), (1.0 - ma_q) * (1.0 - mb_q)),
+        (mb_q - p11_q, (1.0 - ma_q) * mb_q),
+        (ma_q - p11_q, ma_q * (1.0 - mb_q)),
+        (p11_q, ma_q * mb_q),
+    ]
+    chi2_direct = sum(((p_val - q_val) ** 2) / q_val for p_val, q_val in p_h1_table)
+    chi2_formula = (cov_q * cov_q) / (ma_q * (1.0 - ma_q) * mb_q * (1.0 - mb_q))
+    kl_direct = sum(p_val * math.log(p_val / q_val) for p_val, q_val in p_h1_table)
+    alpha_err = 0.05
+    n_lb_pinsker = 2.0 * ((1.0 - 2.0 * alpha_err) ** 2) / chi2_formula
+    n_ub_hoeffding = 4.0 * math.log(1.0 / alpha_err) / (cov_q * cov_q) + 2.0
+    if not (abs(chi2_direct - chi2_formula) < 1e-15 and 0.0 < kl_direct <= chi2_formula + 1e-15 and 1.0 < n_lb_pinsker < n_ub_hoeffding):
+        raise AssertionError("Antibunching chi-square/Pinsker vs Hoeffding sample-complexity check failed")
 
     # Prop. 7(a)-(b): Cauchy rational bracket + non-additive negative control + 2x2 dephased Rabi free energy
     with localcontext() as ctx:
@@ -727,7 +755,9 @@ def _jacobi_symmetric_eigenvalues(a_in: list[list[float]], max_sweeps: int = 40)
 
 
 def _canonical_entropy_bits(n_energy: int) -> float:
-    """Adaptive scale-free Bose-Einstein canonical entropy solver valid for arbitrary N >= 1."""
+    """Adaptive Binary64 Bose-Einstein canonical entropy solver across tested finite energy budgets
+    (N in {1, 5, 10, 50, 100, 100_000}).
+    """
     if n_energy < 1:
         raise ValueError("n_energy must be >= 1")
     lo = math.pi / (4.0 * math.sqrt(6.0 * float(n_energy)))
@@ -751,8 +781,10 @@ def _canonical_entropy_bits(n_energy: int) -> float:
     return (beta_n * float(n_energy) + ln_z) / math.log(2.0)
 
 
-def _numerical_helstrom_with_trunc_cert(zeta: float, n_th: float, n_cut: int) -> tuple[float, float]:
-    """Compute Fock-truncated Helstrom error AND rigorous cancellation-free trace-norm truncation bound."""
+def _numerical_helstrom_with_trunc_cert(zeta: float, n_th: float, n_cut: int) -> tuple[float, float, float]:
+    """Compute Fock-truncated Helstrom error AND monotonically sound cancellation-free
+    trace-norm (B_tr) and Helstrom decision-error (B_P = B_tr / 4) truncation bounds.
+    """
     n_ext = 2 * n_cut
     d_mat_ext = _displacement_matrix_real(zeta, n_ext)
     q = 0.0 if n_th == 0.0 else (n_th / (n_th + 1.0))
@@ -764,6 +796,9 @@ def _numerical_helstrom_with_trunc_cert(zeta: float, n_th: float, n_cut: int) ->
     # Componentwise leakage delta_k = sum_{i >= n_cut} |<i|D(zeta)|k>|^2 computed without
     # 1 - cap_k cancellation: sum exact non-negative squares on n_cut <= i < 2*n_cut plus
     # closed-form Laguerre upper bound 2 * T_{2*n_cut, k} for i >= 2*n_cut (valid when 2*zeta^2/(n_cut+1) <= 1/2).
+    # Exact pure-state block trace norm is f(delta_k) = sqrt(4*delta_k - 3*delta_k^2), which increases
+    # strictly on [0, 2/3] to 2/sqrt(3) and decreases on [2/3, 1] to 1; hence for any upper bound
+    # delta_k <= bar_delta_k in [0, 1], sup_{0 <= delta <= bar_delta_k} f(delta) = f(min(bar_delta_k, 2/3)).
     x_sq = zeta * zeta
     if 2.0 * x_sq / float(n_cut + 1) > 0.5:
         raise ValueError("Increase n_cut for geometric Laguerre tail bound")
@@ -783,11 +818,14 @@ def _numerical_helstrom_with_trunc_cert(zeta: float, n_th: float, n_cut: int) ->
                 - math.lgamma(n_ext - k + 1)
             )
         )
-        del_k = min(1.0, mid_tail + rem_tail)
-        comp_trace_err += w_diag[k] * math.sqrt(max(0.0, 4.0 * del_k - 3.0 * del_k * del_k))
+        del_k_bar = min(1.0, mid_tail + rem_tail)
+        del_k_eff = min(del_k_bar, 2.0 / 3.0)
+        comp_trace_err += w_diag[k] * math.sqrt(max(0.0, 4.0 * del_k_eff - 3.0 * del_k_eff * del_k_eff))
     # ||rho_zeta - rho_zeta_trunc||_1 <= comp_trace_err + tail_prob, ||rho_th - rho_th_trunc||_1 = tail_prob
-    # => |P_err^true - P_err^trunc| <= (1/4) * (2 * tail_prob + comp_trace_err)
-    p_err_bound = 0.25 * (2.0 * tail_prob + comp_trace_err)
+    # => ||Delta_rho - Delta_rho_trunc||_1 <= 2 * tail_prob + comp_trace_err =: trace_norm_bound
+    # => |P_err^true - P_err^trunc| <= (1/4) * trace_norm_bound =: p_err_bound
+    trace_norm_bound = 2.0 * tail_prob + comp_trace_err
+    p_err_bound = 0.25 * trace_norm_bound
 
     delta_rho = [
         [
@@ -799,13 +837,14 @@ def _numerical_helstrom_with_trunc_cert(zeta: float, n_th: float, n_cut: int) ->
     ]
     eigs = _jacobi_symmetric_eigenvalues(delta_rho)
     trace_norm = math.fsum(abs(ev) for ev in eigs)
-    return 0.5 * (1.0 - 0.5 * trace_norm), p_err_bound
+    return 0.5 * (1.0 - 0.5 * trace_norm), p_err_bound, trace_norm_bound
 
 
 def verify_uv_entropy_and_thermal_horizon() -> dict[str, Any]:
     """Proposition 8 & complete 5-row Table 3: Three-ensemble UV entropy chain (N=1,5,10,50,100
-    + high-N scale check at N=100,000) and certified N_cut=48 vs. N_cut=64 numerical Helstrom +
-    Bures/Chernoff brackets across n_th in {0, 0.25, 0.5, 0.8, 1.2}.
+    + high-N scale check at N=100,000) and Binary64 N_cut=48 numerical Helstrom evaluations
+    accompanied by analytical Fock-truncation bounds (B_tr, B_P = B_tr/4), a floating-point N_cut=64
+    Jacobi cross-check, and root-fidelity/Chernoff brackets across n_th in {0, 0.25, 0.5, 0.8, 1.2}.
     """
     p = _partitions_up_to(100)
     uv_table_rows = []
@@ -832,26 +871,35 @@ def verify_uv_entropy_and_thermal_horizon() -> dict[str, Any]:
     if not (0.0 < s_can_100k < s_uv_100k and (s_uv_100k - s_can_100k) < 10.0):
         raise AssertionError(f"High-N canonical solver check failed: {s_can_100k} vs {s_uv_100k}")
 
+    # Regression self-test for monotone envelope f(min(bar_delta, 2/3)) at small n_cut=1, zeta=0.7, n_th=0
+    _, _, tr_bound_ncut1 = _numerical_helstrom_with_trunc_cert(0.7, 0.0, 1)
+    true_delta_ncut1 = 1.0 - math.exp(-0.49)
+    true_f_ncut1 = math.sqrt(4.0 * true_delta_ncut1 - 3.0 * true_delta_ncut1 * true_delta_ncut1)
+    if tr_bound_ncut1 + 1e-15 < true_f_ncut1:
+        raise AssertionError(f"Monotone envelope failed at n_cut=1: {tr_bound_ncut1} < {true_f_ncut1}")
+
     # Full 5-row displaced-thermal horizon at 2gt = 3, M = 4, n = 4 with Fock cutoff N_cut = 48
-    # (independent Jacobi solve ALSO at n_th = 0, certified by trace-norm truncation bound & N_cut=64 cross-check!)
+    # (independent Binary64 Jacobi solve including n_th = 0, accompanied by analytical Fock-truncation bounds & N_cut=64 Jacobi cross-check)
     jn = _bessel_j(4, 3.0)
     zeta = 2.0 * abs(jn)
     zeta_sq = 4.0 * (jn ** 2)
 
     thermal_table_rows = []
-    max_trunc_cert = 0.0
+    max_p_err_trunc_cert = 0.0
+    max_trace_norm_trunc_cert = 0.0
     max_ncut64_diff = 0.0
     for n_th in (0.00, 0.25, 0.50, 0.80, 1.20):
         p_lower = 0.5 * (1.0 - math.sqrt(1.0 - math.exp(-zeta_sq / (2.0 * n_th + 1.0))))
         p_upper = 0.5 * math.exp(-zeta_sq / ((math.sqrt(n_th + 1.0) + math.sqrt(n_th)) ** 2))
-        p_hel, trunc_cert = _numerical_helstrom_with_trunc_cert(zeta, n_th, 48)
-        p_hel_64, _ = _numerical_helstrom_with_trunc_cert(zeta, n_th, 64)
-        max_trunc_cert = max(max_trunc_cert, trunc_cert)
+        p_hel, p_err_cert, tr_norm_cert = _numerical_helstrom_with_trunc_cert(zeta, n_th, 48)
+        p_hel_64, _, _ = _numerical_helstrom_with_trunc_cert(zeta, n_th, 64)
+        max_p_err_trunc_cert = max(max_p_err_trunc_cert, p_err_cert)
+        max_trace_norm_trunc_cert = max(max_trace_norm_trunc_cert, tr_norm_cert)
         max_ncut64_diff = max(max_ncut64_diff, abs(p_hel - p_hel_64))
         if n_th == 0.0 and abs(p_hel - p_lower) > 1e-14:
             raise AssertionError(f"Independent Jacobi n_th=0 check disagreed with analytical Helstrom: {p_hel} vs {p_lower}")
-        if trunc_cert > 1e-10 or abs(p_hel - p_hel_64) > 1e-12:
-            raise AssertionError(f"Fock truncation error too large at n_th={n_th}: cert={trunc_cert}")
+        if tr_norm_cert > 1e-10 or p_err_cert > 1e-12 or abs(p_hel - p_hel_64) > 1e-12:
+            raise AssertionError(f"Fock truncation error too large at n_th={n_th}: tr={tr_norm_cert}, p_err={p_err_cert}")
         if not (0.0 < p_lower <= p_hel + 1e-12 and p_hel <= p_upper + 1e-12 and p_upper < 0.5):
             raise AssertionError(f"Thermal Bures/Helstrom/Chernoff bracket violated at n_th={n_th}")
         thermal_table_rows.append(
@@ -867,7 +915,8 @@ def verify_uv_entropy_and_thermal_horizon() -> dict[str, Any]:
         "uv_entropy_table3_rows": uv_table_rows,
         "high_n_100000_can_vs_uv_bits": [round(s_can_100k, 4), round(s_uv_100k, 4)],
         "thermal_horizon_table3_rows": thermal_table_rows,
-        "max_helstrom_trace_truncation_bound_ncut48": max_trunc_cert,
+        "max_helstrom_decision_error_trunc_bound_ncut48": max_p_err_trunc_cert,
+        "max_helstrom_trace_norm_trunc_bound_ncut48": max_trace_norm_trunc_cert,
         "max_helstrom_ncut48_vs_64_diff": max_ncut64_diff,
     }
 

@@ -746,8 +746,9 @@ def verify_four_switch_threshold_and_rewriting() -> dict[str, Any]:
         raise AssertionError("Normalized m=3 Prop. 3(c) step or global Lipschitz bound failed")
 
     # Negative-control discriminating witness for exponential growth in n (Prop. 3(c) / Step 7 P2):
-    # On n=6 unit-profile switches with c_{ij}=2 except c_{01} perturbed from 2 to 2 - eta (eta=1/1000),
-    # all |T| <= 4 differ by <= 8*eta, whereas |T|=6 differs by 16*eta (strictly exceeding naive unamplified 8*eta)!
+    # On n=6 scalar unit-profile switches (d_i=1) with c_{ij}=2 except c_{01} perturbed from 2 to 2 - eta (eta=1/1000),
+    # an r-subset containing {0,1} shifts by eta * sum_{j=0}^{r-2} C(r-2, j) 2^j = 3^{r-2} * eta, so
+    # max_{|T| <= 4} |Delta y(T)| = 9*eta = 9/1000, whereas |Delta y(Z)| at |T|=6 equals 81*eta = 81/1000 (9x amplification).
     eta_exp = Fraction(1, 1000)
     c6_hi = [[Fraction(0) if i == j else Fraction(2) for j in range(6)] for i in range(6)]
     c6_lo = [row[:] for row in c6_hi]
@@ -763,8 +764,10 @@ def verify_four_switch_threshold_and_rewriting() -> dict[str, Any]:
         _b1_response(Fraction(0), d6_unit, c6_hi, ord6, (0, 1, 2, 3, 4, 5))
         - _b1_response(Fraction(0), d6_unit, c6_lo, ord6, (0, 1, 2, 3, 4, 5))
     )
-    if not (delta6_le4 < diff6_full):
-        raise AssertionError("Negative-control amplification witness failed to exceed unscaled delta_le4")
+    if not (delta6_le4 == 9 * eta_exp and diff6_full == 81 * eta_exp and delta6_le4 < diff6_full):
+        raise AssertionError(
+            f"Negative-control amplification witness mismatch: delta6_le4={delta6_le4}, diff6_full={diff6_full}"
+        )
 
     # 5. Real outward rational affine-interval propagation
     equiv_candidates = [[0, 1, 2, 3, 4], [0, 3, 2, 1, 4], [4, 2, 1, 3, 0]]
@@ -1225,13 +1228,21 @@ def verify_setkey_covering_and_seven_references(full_972888: bool = False) -> di
             raise AssertionError("Four-station delay cancellation failed")
         interior_recovered += 1
 
-    # Boundary trade-off NG-M07 (shift T_{01} by +1/2, s_0 and r_0 by -1) + global launch/reflection shift c=1/3
+    # Boundary trade-off NG-M07 (shift T_{01} by +1/2, s_0 and r_0 by -1) + physically admissible global shift c = -1/3
+    # satisfying -min_p s_{p,b} = -1 <= c <= 0 = min_p r_{p,b} so all transformed delays remain >= 0:
     pos_b = [pos[0]] + [p + Fraction(1, 2) for p in pos[1:]]
     s_b = [s_del[0] - Fraction(1)] + s_del[1:]
     r_b = [r_del[0] - Fraction(1)] + r_del[1:]
-    c_shift = Fraction(1, 3)
+    c_shift = Fraction(-1, 3)
     s_g = [sv + c_shift for sv in s_b]
     r_g = [rv - c_shift for rv in r_b]
+    if not (
+        all(sv >= 0 for sv in s_b)
+        and all(rv >= 0 for rv in r_b)
+        and all(sv >= 0 for sv in s_g)
+        and all(rv >= 0 for rv in r_g)
+    ):
+        raise AssertionError("Transformed station delays violated physical nonnegativity s'_p, r'_p >= 0")
     for p in range(9):
         for q in range(9):
             if p != q and y_echo(p, q, pos, s_del, r_del) != y_echo(p, q, pos_b, s_g, r_g):
@@ -1539,7 +1550,7 @@ def verify_setkey_covering_and_seven_references(full_972888: bool = False) -> di
 
 
 def _aspect_from_diff_stable(x_val: float) -> float:
-    """Cancellation-free positive root q = (x + sqrt(x^2 + 4))/2 = 2/(sqrt(x^2 + 4) - x)."""
+    """Piecewise cancellation-free positive root: (x + sqrt(x^2 + 4))/2 for x >= 0, 2/(sqrt(x^2 + 4) - x) for x < 0."""
     hyp = math.hypot(x_val, 2.0)
     if x_val >= 0.0:
         return 0.5 * (x_val + hyp)

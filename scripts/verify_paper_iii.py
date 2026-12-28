@@ -306,6 +306,7 @@ def verify_prop1_2_resistance_bridges_and_crosstalk() -> dict[str, Any]:
         return [[fac * (1.0 + c2), fac * s2], [fac * s2, fac * (1.0 - c2)]]
 
     max_area_diff = 0.0
+    max_det_gram_diff = 0.0
     for step_i in range(n_steps):
         uu = step_i * h_u
         k1 = _mat_mul(b_rot(uu), j_w)
@@ -319,12 +320,19 @@ def verify_prop1_2_resistance_bridges_and_crosstalk() -> dict[str, Any]:
         u_next = (step_i + 1) * h_u
         g_w = _mat_mul(_mat_t(j_w), j_w)
         det_gw = g_w[0][0] * g_w[1][1] - g_w[0][1] * g_w[1][0]
-        max_area_diff = max(max_area_diff, abs(det_gw - (1.0 + u_next) ** 2))
+        max_area_diff = max(max_area_diff, abs(math.sqrt(det_gw) - (1.0 + u_next)))
+        max_det_gram_diff = max(max_det_gram_diff, abs(det_gw - (1.0 + u_next) ** 2))
     g_w_half = _mat_mul(_mat_t(j_w), j_w)
     ev_w_half = _eigvals_sym2(g_w_half)
-    # J_flat(0.5) has G_flat(0.5) = diag(2.25, 1.0); J_wave(0.5) has identical det = 2.25
-    # yet strictly smaller major eigenvalue (different aspect ratio as well as principal axes!)
-    if max_area_diff > 1e-12 or not (ev_w_half[1] < 2.25 - 1e-3):
+    semiaxis_w_half = math.sqrt(ev_w_half[1])
+    # J_flat(0.5) has G_flat(0.5) = diag(2.25, 1.0) (area A = 1.5, det G = 2.25, major semi-axis 1.5);
+    # J_wave(0.5) has identical A = 1.5 and det G = 2.25 yet strictly smaller major Gram eigenvalue (~2.24059624 < 2.25)
+    # and major semi-axis (~1.49686213 < 1.5)!
+    if (
+        max_area_diff > 1e-12
+        or max_det_gram_diff > 1e-12
+        or not (ev_w_half[1] < 2.25 - 1e-3 and semiaxis_w_half < 1.5 - 1e-3)
+    ):
         raise AssertionError("Prop. 1(c) equiareal rotating-shear singular-value check failed")
 
     # Prop. 2(a): Universal two-node-plus-lever construction outside bar(C_+-) + log-det clamping
@@ -404,7 +412,9 @@ def verify_prop1_2_resistance_bridges_and_crosstalk() -> dict[str, Any]:
 
     return {
         "max_equiareal_shear_area_diff": max_area_diff,
+        "max_equiareal_det_gram_diff": max_det_gram_diff,
         "equiareal_wave_major_eig_at_half": round(ev_w_half[1], 8),
+        "equiareal_wave_major_semiaxis_at_half": round(semiaxis_w_half, 8),
         "four_encounter_gauss_bonnet_error": four_enc_err,
         "three_clock_common_drift_bias": round(drift_bias, 8),
         "bernoulli_cramer_quartic_coeff": round(quartic_coeff, 8),
@@ -513,12 +523,15 @@ def _reproduce_table_ii_benchmarks() -> dict[str, Any]:
         return True
 
     lo_wc, hi_wc = 0.0, eta1_mac
-    for _ in range(30):
+    for _ in range(60):
         mid_wc = 0.5 * (lo_wc + hi_wc)
         if all_512_corners_certify(mid_wc):
             lo_wc = mid_wc
         else:
             hi_wc = mid_wc
+    eta_wc_certified_floor = math.floor(lo_wc * 1e6) / 1e6
+    if not (all_512_corners_certify(eta_wc_certified_floor) and not all_512_corners_certify(eta_wc_certified_floor + 1e-6)):
+        raise AssertionError("512-corner strict certified floor vs rounded-up crossover check failed")
 
     # Row 2: R_Delta^corr (twisted W_0 = 0.65, Prop. 4)
     j0_w = frame_xx(u0)
@@ -685,7 +698,8 @@ def _reproduce_table_ii_benchmarks() -> dict[str, Any]:
         "row1_eta_nom_delta1": round(eta1_mac, 8),
         "row1_eta_nom_micro": round(eta1_mic, 11),
         "row1_vortex_free_gain": gain1,
-        "row1_min_512_corner_eta": round(lo_wc, 6),
+        "row1_min_512_corner_eta": eta_wc_certified_floor,
+        "row1_min_512_corner_eta_crossover": round(lo_wc, 8),
         "row2_flat_affine_residual": flat2_res,
         "row2_twisted_lambda_min_corr": round(lmin2_corr, 5),
         "row2_twisted_lambda_min_raw": round(lmin2_raw, 3),
@@ -743,9 +757,16 @@ def verify_three_cut_schur_pincer_and_window() -> dict[str, Any]:
     if max(abs(v) for row in k_comm for v in row) > 1e-15 or _min_eig_sym2(r_diag) > -0.8:
         raise AssertionError("NG-M37 diagonal curved commutator blindness check failed")
 
-    # NG-M39: 3-step stroboscopic pump on the flat astigmatic bundle J_flat(u) = diag(1+1.5u, 1+0.5u) (Rahav2008):
-    # Each step P_k = I_3 - tau * L(t_1(u_k), t_2(u_k), 0) satisfies detailed balance, yet varying t_1/t_2 across
-    # cuts u = (0.5, 1.25, 2.0) generates nonzero cyclic circulation M_{01}-M_{10} == M_{12}-M_{21} == M_{20}-M_{02} != 0!
+    # NG-M39: (a) 3-step stroboscopic composite transition-kernel asymmetry on J_flat(u) = diag(1+1.5u, 1+0.5u):
+    # Each symmetric step P_k = I_3 - tau * L(t_1(u_k), t_2(u_k), 0) preserves the uniform state (zero instantaneous
+    # steady-state edge current), yet noncommutativity across cuts u = (0.5, 1.25, 2.0) generates nonzero composite
+    # stroboscopic transition-kernel circulation (M_{01}-M_{10})/3 != 0 (M = P_3 P_2 P_1).
+    # (b) Genuine physical integrated cycle current on a closed 3-node resistance triangle whose gauge-invariant
+    # Prop.-2(a) geometric-mean conductances sqrt(k_e^+ k_e^-) = (t_1(u_k), t_2(u_k), t_3(u_k)) > 0 come directly
+    # from the flat vortex-free affine bundle J_tri(u) = I_2 + u * [[0.6, 0.15], [0.15, 0.1]] inside the acute cone C_+
+    # (with reconstructed effective-resistance Gram curve G_rec(u_k) = L_red(u_k)^{-1} satisfying R_Delta(G_rec) == 0
+    # to machine precision!) while Boltzmann vertex potentials E^{(k)} vary across three detailed-balanced steps W^{(k)}
+    # (Rahav2008; each step obeying pi_j^{(k)} W_{ij}^{(k)} = pi_i^{(k)} W_{ji}^{(k)} with zero cycle affinity):
     def tri_step(t1_v: float, t2_v: float, t3_v: float, tau_v: float = 0.2) -> list[list[float]]:
         l_t = [[t1_v + t2_v, -t1_v, -t2_v], [-t1_v, t1_v + t3_v, -t3_v], [-t2_v, -t3_v, t2_v + t3_v]]
         return [[(1.0 if r == c else 0.0) - tau_v * l_t[r][c] for c in range(3)] for r in range(3)]
@@ -757,10 +778,85 @@ def verify_three_cut_schur_pincer_and_window() -> dict[str, Any]:
     iso_steps = [tri_step(1.0 / ((1.0 + u_c) ** 2), 1.0 / ((1.0 + u_c) ** 2), 0.0) for u_c in (0.5, 1.25, 2.0)]
     p_cyc_astig = _mat_mul(_mat_mul(astig_steps[2], astig_steps[1]), astig_steps[0])
     p_cyc_iso = _mat_mul(_mat_mul(iso_steps[2], iso_steps[1]), iso_steps[0])
-    pump_net_circulation = (p_cyc_astig[0][1] - p_cyc_astig[1][0]) / 3.0
+    stroboscopic_kernel_circulation = (p_cyc_astig[0][1] - p_cyc_astig[1][0]) / 3.0
     iso_circulation = (p_cyc_iso[0][1] - p_cyc_iso[1][0]) / 3.0
-    if abs(iso_circulation) > 1e-16 or abs(pump_net_circulation) < 1e-4:
-        raise AssertionError("NG-M39 3-step flat-astigmatic detailed-balance stochastic pump check failed")
+
+    def flat_acute_triangle_conductances(u_c: float) -> tuple[float, float, float]:
+        j_tri = [[1.0 + 0.6 * u_c, 0.15 * u_c], [0.15 * u_c, 1.0 + 0.1 * u_c]]
+        g_tri = _mat_mul(_mat_t(j_tri), j_tri)
+        det_g = g_tri[0][0] * g_tri[1][1] - g_tri[0][1] * g_tri[1][0]
+        t1_c = (g_tri[1][1] - g_tri[0][1]) / det_g
+        t2_c = (g_tri[0][0] - g_tri[0][1]) / det_g
+        t3_c = g_tri[0][1] / det_g
+        if not (t1_c > 0.0 and t2_c > 0.0 and t3_c > 0.0):
+            raise AssertionError("Flat triangle witness left acute cone C_+")
+        return t1_c, t2_c, t3_c
+
+    def reconstruct_gram_from_triangle(t1_c: float, t2_c: float, t3_c: float) -> list[list[float]]:
+        sig2 = t1_c * t2_c + t2_c * t3_c + t3_c * t1_c
+        return [[(t2_c + t3_c) / sig2, t3_c / sig2], [t3_c / sig2, (t1_c + t3_c) / sig2]]
+
+    tri_cuts = (0.5, 1.25, 2.0)
+    tri_conds = [flat_acute_triangle_conductances(u_c) for u_c in tri_cuts]
+    g_rec_cuts = [reconstruct_gram_from_triangle(*tc) for tc in tri_conds]
+    r_pump_gram = three_cut_schur_residual(g_rec_cuts[0], g_rec_cuts[1], g_rec_cuts[2], 0.75)
+    max_pump_flat_gram_res = max(abs(v) for row in r_pump_gram for v in row)
+    if max_pump_flat_gram_res > 1e-15:
+        raise AssertionError(f"Flat triangle pump Gram residual non-vanishing: {max_pump_flat_gram_res}")
+
+    def db_col_step(t1_c: float, t2_c: float, t3_c: float, e_pot: tuple[float, float, float], tau_v: float = 0.12) -> list[list[float]]:
+        # Vertex 0 is reference terminal; edge (0,1) has t1_c, edge (0,2) has t2_c, edge (1,2) has t3_c
+        t_mat = [[0.0, t1_c, t2_c], [t1_c, 0.0, t3_c], [t2_c, t3_c, 0.0]]
+        w_m = [[0.0] * 3 for _ in range(3)]
+        for j_src in range(3):
+            out_sum = 0.0
+            for i_dst in range(3):
+                if i_dst != j_src:
+                    rate_ij = t_mat[i_dst][j_src] * math.exp(-0.5 * (e_pot[i_dst] - e_pot[j_src]))
+                    w_m[i_dst][j_src] = tau_v * rate_ij
+                    out_sum += w_m[i_dst][j_src]
+            w_m[j_src][j_src] = 1.0 - out_sum
+            if w_m[j_src][j_src] <= 0.0:
+                raise AssertionError("Step size too large in detailed-balanced triangle step")
+        # Verify Prop. 2(a) gauge-invariant geometric-mean conductances sqrt(k^+ k^-) / tau == (t1_c, t2_c, t3_c)
+        if (
+            abs(math.sqrt(w_m[1][0] * w_m[0][1]) / tau_v - t1_c) > 1e-15
+            or abs(math.sqrt(w_m[2][0] * w_m[0][2]) / tau_v - t2_c) > 1e-15
+            or abs(math.sqrt(w_m[2][1] * w_m[1][2]) / tau_v - t3_c) > 1e-15
+        ):
+            raise AssertionError("Geometric-mean conductance reconstruction mismatch")
+        aff = math.log((w_m[1][0] * w_m[2][1] * w_m[0][2]) / (w_m[0][1] * w_m[1][2] * w_m[2][0]))
+        if abs(aff) > 1e-15:
+            raise AssertionError("Detailed-balance zero cycle affinity check failed")
+        return w_m
+
+    pot_schedule = [(0.0, 0.6, -0.3), (-0.4, 0.0, 0.5), (0.5, -0.5, 0.0)]
+    w_pump_steps = [
+        db_col_step(tc[0], tc[1], tc[2], pot_s)
+        for tc, pot_s in zip(tri_conds, pot_schedule)
+    ]
+    m_floquet = _mat_mul(_mat_mul(w_pump_steps[2], w_pump_steps[1]), w_pump_steps[0])
+    a_fl = [
+        [m_floquet[0][0] - 1.0, m_floquet[0][1], m_floquet[0][2]],
+        [m_floquet[1][0], m_floquet[1][1] - 1.0, m_floquet[1][2]],
+        [1.0, 1.0, 1.0],
+    ]
+    pi_fl = _solve_linear(a_fl, [0.0, 0.0, 1.0])
+    j01_cyc, j12_cyc, j20_cyc = 0.0, 0.0, 0.0
+    p_state = list(pi_fl)
+    for w_st in w_pump_steps:
+        j01_cyc += w_st[1][0] * p_state[0] - w_st[0][1] * p_state[1]
+        j12_cyc += w_st[2][1] * p_state[1] - w_st[1][2] * p_state[2]
+        j20_cyc += w_st[0][2] * p_state[2] - w_st[2][0] * p_state[0]
+        p_state = [sum(w_st[r][c] * p_state[c] for c in range(3)) for r in range(3)]
+    if (
+        abs(iso_circulation) > 1e-16
+        or abs(stroboscopic_kernel_circulation) < 1e-4
+        or max(abs(p_state[i] - pi_fl[i]) for i in range(3)) > 1e-15
+        or max(abs(j01_cyc - j12_cyc), abs(j12_cyc - j20_cyc)) > 1e-15
+        or abs(j01_cyc) < 1e-4
+    ):
+        raise AssertionError("NG-M39 3-step flat-astigmatic stroboscopic / Floquet pump check failed")
 
     # 2a. Pure skew & non-skew flat vortex witnesses + indefinite effective curvature Feff = diag(-1/4, +3/4)
     id2 = [[1.0, 0.0], [0.0, 1.0]]
@@ -847,7 +943,9 @@ def verify_three_cut_schur_pincer_and_window() -> dict[str, Any]:
     roots_neg_eq = hinge_roots(1.0, 2.0, 2.0)      # both > r_Delta with |p1| == |p3| => boundary 1.0 and 7.0, both outside (-1, 1)!
     roots_min_eq = hinge_roots(1.0, 1.0, 2.0)      # min(p^2) == r_Delta < max(p^2) => double root 2.0 outside [-1, 1]
     disc_one_over = (1.0 - 0.5 * 0.5) * (1.0 - 2.0 * 2.0)  # min < r_Delta < max => negative discriminant (no real root)
-    roots_zero_p = hinge_roots(1.0, 0.0, 0.0)      # p1=p3=0 => +-1 on boundary, singular G0!
+    roots_zero_p = hinge_roots(1.0, 0.0, 0.0)      # (1; 0, 0): +-1 on boundary, singular G0!
+    roots_upper_corner = hinge_roots(1.0, 1.0, 1.0)  # (1; 1, 1): double boundary root +1 not in (-1, 1), singular G0!
+    roots_adm_double = hinge_roots(1.0, 1.0, 0.0)  # (1; 1, 0): admissible interior double root 0.0 in (-1, 1)!
     if not (
         abs(roots_interior[0] - 0.6) < 1e-15
         and abs(roots_interior[1] - 0.936) < 1e-15
@@ -857,6 +955,10 @@ def verify_three_cut_schur_pincer_and_window() -> dict[str, Any]:
         and abs(roots_min_eq[0] - 2.0) < 1e-15
         and disc_one_over < 0.0
         and abs(abs(roots_zero_p[0]) - 1.0) < 1e-15
+        and abs(roots_upper_corner[0] - 1.0) < 1e-15
+        and abs(roots_upper_corner[1] - 1.0) < 1e-15
+        and abs(roots_adm_double[0]) < 1e-15
+        and abs(roots_adm_double[1]) < 1e-15
     ):
         raise AssertionError("SPD(3) hinge iff root admissibility check failed")
 
@@ -1007,11 +1109,18 @@ def verify_three_cut_schur_pincer_and_window() -> dict[str, Any]:
     ]
     g0_sin_deconv = _mat_add(gw_sin_0, c2_sin, -sigma_sin_sq)
     eps_gw_sin = (1.0 + 2.0 * sigma_sin_sq / (delta_sin * delta_sin)) * eps_g
+    m4_sin = 8.0
+    delta_rem_analytical = (7.0 / 24.0) * m4_sin * (w_sin * w_sin) * (delta_sin * delta_sin + w_sin * w_sin)
     delta_rem_sin = 0.5
     curved_sin_deconv_eig = round(_min_eig_sym2(simpson_window_gram_sin(0.0)), 12)
     curved_sin_meas_eig = _min_eig_sym2(g0_sin_deconv)
     curved_sin_strengthened_gate_rejects = not (curved_sin_meas_eig > eps_gw_sin + delta_rem_sin)
-    if not (abs(curved_sin_deconv_eig - 0.5) < 1e-12 and curved_sin_strengthened_gate_rejects):
+    if not (
+        abs(curved_sin_deconv_eig - 0.5) < 1e-12
+        and delta_rem_sin <= delta_rem_analytical
+        and curved_sin_strengthened_gate_rejects
+        and not (curved_sin_meas_eig > eps_gw_sin + delta_rem_analytical)
+    ):
         raise AssertionError("Curved sin(u)*I_2 three-window caustic reserve check failed")
 
     table_ii = _reproduce_table_ii_benchmarks()
@@ -1019,7 +1128,9 @@ def verify_three_cut_schur_pincer_and_window() -> dict[str, Any]:
     return {
         "max_flat_three_cut_residual": max_flat_res,
         "sharp_gram_perturbation_factor": max_gram_over_eta,
-        "stochastic_pump_ng_m39_circulation": round(pump_net_circulation, 6),
+        "stroboscopic_kernel_ng_m39_circulation": round(stroboscopic_kernel_circulation, 6),
+        "floquet_detailed_balance_triangle_pump_current": round(j01_cyc, 8),
+        "flat_triangle_pump_gram_schur_residual": max_pump_flat_gram_res,
         "max_flat_vortex_purified_residual": max_vort_purified_res,
         "nonskew_wrong_orientation_residual": round(min_wrong_sign_nonskew_err, 6),
         "nonskew_horizontal_lift_feff_diag": [feff_ns[0][0], feff_ns[1][1]],
@@ -1463,18 +1574,97 @@ def verify_irregular_holonomy_and_spin2_dimension() -> dict[str, Any]:
     if not (w1 + 4 * w2 == 1 and 12 * w2 == 2 * (w1 + 4 * w2)):
         raise AssertionError("SC+FCC 2:1 isotropy weights failed")
 
-    # Unstressed FCC spring energy: C12 = C44 = k_fcc; with nonzero isotropic prestress tau_0 != 0, C12 - C44 != 0
+    # Unstressed vs prestressed FCC central-pair-spring potential V(r) = 0.5 * (r - r_nat)^2 via genuine 2nd variation:
     fcc_vecs = [(s1, s2, 0) for s1 in (-1, 1) for s2 in (-1, 1)] + [(s1, 0, s3) for s1 in (-1, 1) for s3 in (-1, 1)] + [
         (0, s2, s3) for s2 in (-1, 1) for s3 in (-1, 1)
     ]
     sc_vecs = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
-    c12_unstressed = sum((vx * vx) * (vy * vy) / 2.0 for vx, vy, _ in fcc_vecs) * 0.25
-    c44_unstressed = sum((vx * vy) ** 2 / 2.0 for vx, vy, _ in fcc_vecs) * 0.25
-    tau0_prestress = 0.2
-    c12_prestressed = c12_unstressed - tau0_prestress
-    c44_prestressed = c44_unstressed + tau0_prestress
-    if abs(c12_unstressed - c44_unstressed) > 1e-15 or abs((c12_prestressed - c44_prestressed) - (-2.0 * tau0_prestress)) > 1e-15:
-        raise AssertionError("Unstressed vs prestressed central-spring Cauchy test failed")
+
+    def fcc_acoustic_moduli_from_potential(r_nat: float) -> tuple[float, float, float]:
+        def energy_density(h_mat: list[list[float]]) -> float:
+            tot = 0.0
+            for rx, ry, rz in fcc_vecs:
+                r_vec = (rx, ry, rz)
+                dx = rx + sum(h_mat[0][c] * r_vec[c] for c in range(3))
+                dy = ry + sum(h_mat[1][c] * r_vec[c] for c in range(3))
+                dz = rz + sum(h_mat[2][c] * r_vec[c] for c in range(3))
+                r_def = math.sqrt(dx * dx + dy * dy + dz * dz)
+                r0 = math.sqrt(rx * rx + ry * ry + rz * rz)
+                tot += 0.5 * ((r_def - r_nat) ** 2 - (r0 - r_nat) ** 2)
+            return 0.25 * tot
+
+        def sym_quad(h_a: list[list[float]]) -> float:
+            def q_step(step_s: float) -> float:
+                hp = [[step_s * v for v in row] for row in h_a]
+                hm = [[-step_s * v for v in row] for row in h_a]
+                return (energy_density(hp) + energy_density(hm)) / (step_s * step_s)
+
+            return (4.0 * q_step(1e-3) - q_step(2e-3)) / 3.0
+
+        h_sh = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
+        b_2121 = sym_quad(h_sh)
+        h_11 = [[1.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
+        h_22 = [[0.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 0.0]]
+        h_11_22 = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 0.0]]
+        b_1122 = 0.5 * (sym_quad(h_11_22) - sym_quad(h_11) - sym_quad(h_22))
+        s1 = 1e-3
+        d1 = (energy_density([[s1 * v for v in row] for row in h_11]) - energy_density([[-s1 * v for v in row] for row in h_11])) / (
+            2.0 * s1
+        )
+        d2 = (
+            energy_density([[2.0 * s1 * v for v in row] for row in h_11])
+            - energy_density([[-2.0 * s1 * v for v in row] for row in h_11])
+        ) / (4.0 * s1)
+        sigma_11 = (4.0 * d1 - d2) / 3.0
+        return b_1122, b_2121, sigma_11
+
+    b12_unstr, b44_unstr, sig_unstr = fcc_acoustic_moduli_from_potential(math.sqrt(2.0))
+    b12_pre, b44_pre, sig_pre = fcc_acoustic_moduli_from_potential(0.8 * math.sqrt(2.0))
+    # Centrosymmetric non-cubic orthorhombic central-spring foil (xy weight 1.0, xz/yz weight 0.5): C_1122 == C_1212 != C_2323
+    c1122_ortho = sum(
+        (1.0 if rz == 0 else 0.5) * (rx * rx * ry * ry) / 4.0 for rx, ry, rz in fcc_vecs
+    ) / 2.0
+    c1212_ortho = sum(
+        (1.0 if rz == 0 else 0.5) * (rx * ry * rx * ry) / 4.0 for rx, ry, rz in fcc_vecs
+    ) / 2.0
+    c2323_ortho = sum(
+        (1.0 if rz == 0 else 0.5) * (ry * rz * ry * rz) / 4.0 for rx, ry, rz in fcc_vecs
+    ) / 2.0
+    if (
+        abs(sig_unstr) > 1e-11
+        or abs(b12_unstr - 0.5) > 1e-9
+        or abs(b44_unstr - 0.5) > 1e-9
+        or abs(b12_unstr - b44_unstr) > 1e-10
+        or abs(sig_pre - 0.4) > 1e-9
+        or abs((b12_pre - b44_pre) - (-sig_pre)) > 1e-8
+        or abs(c1122_ortho - c1212_ortho) > 1e-15
+        or abs(c1122_ortho - c2323_ortho) < 0.2
+    ):
+        raise AssertionError("Unstressed vs prestressed / cubic vs orthorhombic central-spring Cauchy test failed")
+
+    # 2:1 SC+FCC scalar two-shell group-velocity bound ||nabla_k omega(k)||_2 <= c_0 (c_0 = a = 1) across Brillouin zone
+    fcc_undir = [(1, 1, 0), (1, -1, 0), (1, 0, 1), (1, 0, -1), (0, 1, 1), (0, 1, -1)]
+    sc_undir = [(1, 0, 0), (0, 1, 0), (0, 0, 1)]
+    max_vgr_twoshell = 0.0
+    for ix in (1, 3, 5, 7):
+        for iy in (0, 2, 5, 7):
+            for iz in (0, 3, 6, 7):
+                kv = (ix * math.pi / 7.0, iy * math.pi / 7.0, iz * math.pi / 7.0)
+                s_sum = (1.0 / 3.0) * sum(math.sin(0.5 * sum(kv[c] * rv[c] for c in range(3))) ** 2 for rv in sc_undir) + (
+                    1.0 / 6.0
+                ) * sum(math.sin(0.5 * sum(kv[c] * rv[c] for c in range(3))) ** 2 for rv in fcc_undir)
+                om_val = 2.0 * math.sqrt(s_sum)
+                grad_om = [0.0, 0.0, 0.0]
+                for wt_r, r_list in ((1.0 / 3.0, sc_undir), (1.0 / 6.0, fcc_undir)):
+                    for rv in r_list:
+                        arg = 0.5 * sum(kv[c] * rv[c] for c in range(3))
+                        fac = wt_r * 2.0 * math.sin(arg) * math.cos(arg) / om_val
+                        for c in range(3):
+                            grad_om[c] += fac * rv[c]
+                vgr_norm = math.sqrt(sum(g_c * g_c for g_c in grad_om))
+                max_vgr_twoshell = max(max_vgr_twoshell, vgr_norm)
+    if max_vgr_twoshell > 1.0 + 1e-15:
+        raise AssertionError(f"2:1 SC+FCC two-shell group velocity exceeded c_0: {max_vgr_twoshell}")
 
     dirs_oct = [(1.0, 0.0, 0.0), (1.0 / math.sqrt(2.0), 1.0 / math.sqrt(2.0), 0.0), (1.0 / math.sqrt(3.0), 1.0 / math.sqrt(3.0), 1.0 / math.sqrt(3.0))]
 
@@ -1508,6 +1698,8 @@ def verify_irregular_holonomy_and_spin2_dimension() -> dict[str, Any]:
         "torus_8cubed_position_bianchi_residual": bianchi_8cubed_res,
         "spin2_dimension_table": dim_table,
         "sc_fcc_isotropy_weights": [str(w1), str(w2)],
+        "sc_fcc_twoshell_max_group_velocity": round(max_vgr_twoshell, 8),
+        "fcc_prestressed_cauchy_gap": round(b12_pre - b44_pre, 8),
         "staggered_filter_halving_isotropy_ratio": round(stag_halving_ratio, 4),
     }
 
@@ -1712,10 +1904,11 @@ def _build_ym_recipe(eta: tuple[float, float, float, float]) -> list[
     return recipe
 
 
-def _verify_offshell_3d_double_copy_noether(a_sp: float) -> tuple[float, float]:
+def _verify_offshell_3d_double_copy_noether(a_sp: float) -> tuple[float, float, float]:
     """Directly evaluates the full 3D+1 staggered off-shell O(kappa^1) Spin-2 Noether identity
     Eq. (cubic_spin2_noether) via Appendix A Eqs. (app_vdc_def)-(app_Y_def) across ALL 27
-    Brillouin-Umklapp sectors m in {-1, 0, 1}^3 AND at exact Brillouin-zone boundary modes a*p_j = +-pi.
+    Brillouin-Umklapp sectors m in {-1, 0, 1}^3, at exact Brillouin-zone boundary modes a*p_j = +-pi,
+    and directly in position space on a 4^3 periodic torus.
     """
     eta = (-1.0, 1.0, 1.0, 1.0)
     d_spacetime = 4
@@ -2107,7 +2300,7 @@ def _verify_offshell_3d_double_copy_noether(a_sp: float) -> tuple[float, float]:
     pos_4cubed_res = abs(v_dc_pos + v_ct_pos + pair_pos)
     if pos_4cubed_res > 1e-10:
         raise AssertionError(f"Direct 4^3 position-space off-shell Spin-2 Noether check failed: {pos_4cubed_res}")
-    return max_noether_res, bz_res + pos_4cubed_res
+    return max_noether_res, bz_res, pos_4cubed_res
 
 
 def _verify_cartan_wilson_so3_and_dewitt() -> dict[str, Any]:
@@ -2317,8 +2510,10 @@ def verify_staggered_hopf_and_quartic_obstruction() -> dict[str, Any]:
     if max_pot_sq_err > 1e-14:
         raise AssertionError(f"Discrete potential-square identity error: {max_pot_sq_err}")
 
-    # Full off-shell 3D+1 staggered double-copy Noether check across all 27 Umklapp sectors + BZ boundary
-    max_offshell_noether_err, bz_boundary_noether_err = _verify_offshell_3d_double_copy_noether(a_sp)
+    # Full off-shell 3D+1 staggered double-copy Noether check across all 27 Umklapp sectors + BZ boundary + 4^3 position space
+    max_offshell_noether_err, bz_boundary_noether_err, pos_4cubed_noether_err = (
+        _verify_offshell_3d_double_copy_noether(a_sp)
+    )
 
     # Exact published complexified TT triad from Volume III Prop. 9(b)(ii) & Appendix A
     eta = (-1.0, 1.0, 1.0, 1.0)
@@ -2504,6 +2699,7 @@ def verify_staggered_hopf_and_quartic_obstruction() -> dict[str, Any]:
         "max_potential_square_identity_error": max_pot_sq_err,
         "max_offshell_3d_umklapp_double_copy_noether_error": max_offshell_noether_err,
         "bz_boundary_offshell_noether_error": bz_boundary_noether_err,
+        "pos_4cubed_offshell_noether_error": pos_4cubed_noether_err,
         "tt_triad_momentum_closure_error": mom_closure_err,
         "tt_triad_free_dispersion_error": max_disp_err,
         "tt_triad_transverse_traceless_error": max_tt_err,
