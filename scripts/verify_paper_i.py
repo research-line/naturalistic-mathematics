@@ -1,12 +1,18 @@
 """Deterministic verification suite for Naturalistic Mathematics I: Before the Field.
 
-Reproduces the core algebraic identities, finite counterwitnesses, step-by-step
-product-invariant constructive local B1 factor-multiset rewriting, noisy e=4mE step
-perturbation & outward affine/interval denominator-and-order propagation gates,
-continuum Volterra error scalings, the certified rational 33-anchor (SEED=212262,
-D=10^9) rank-6/rank-20 7-reference calibration and exact f_M > 0 6-query counterworlds
-(including optional --full-972888 exact integer-cofactor positivity sweep), and
-crossed-probe drift-healing bounds of Volume I using exclusively the Python stdlib.
+Reproduces the core algebraic identities, finite counterwitnesses, exact 4-cycle
+resolvent return & bilateral edge increments (Prop. 1), step-by-step product-invariant
+constructive local B1 factor-multiset rewriting, normalized m=3 class-B1 noisy step
+and global Lipschitz bounds & outward affine-interval continuation gates (Props. 2-3),
+uniform- and variable-density midpoint Volterra O(N^-2) convergence, 2x2 Frank-copula
+roots & block-merge monotonicity, and Lorentzian sub-cell curvature + midpoint cosine
+mean-curvature counterworlds (Prop. 4), 5-state set-key covering counterwitness,
+capacity-128 prime pairing table, coupled cyclic phase quotients, 9-station delayed
+echo cancellation & thin-sheet Z/G separation (Prop. 5), exact rational 528-pair
+7-reference recovery & 33-anchor (SEED=212262, D=10^9) 6-query counterworlds including
+optional --full-972888 exact integer-cofactor sweep (Prop. 6), and cancellation-free
+45-deg crossed-probe drift healing, 22.5-deg crosstalk gate, and 512-perturbation
+Lipschitz / H^2 error certificates (Props. 7-8) using exclusively the Python stdlib.
 """
 
 from __future__ import annotations
@@ -57,8 +63,65 @@ def _b1_response(
     return total
 
 
+def _b1_response_vec(
+    base_vec: list[Fraction],
+    d_vec: list[Fraction],
+    p_vecs: list[list[Fraction]],
+    c_mat: list[list[Fraction]],
+    order: list[int],
+    subset: tuple[int, ...],
+) -> list[Fraction]:
+    m_dim = len(base_vec)
+    total = base_vec[:]
+    n_sub = len(subset)
+    for r in range(1, n_sub + 1):
+        for t_sub in combinations(subset, r):
+            t_set = set(t_sub)
+            d_prod = Fraction(1)
+            for node in t_sub:
+                d_prod *= d_vec[node]
+            ord_t = [x for x in order if x in t_set]
+            scale = d_prod * _b1_chain_weight(c_mat, ord_t)
+            first_node = ord_t[0]
+            for ch in range(m_dim):
+                total[ch] += p_vecs[first_node][ch] * scale
+    return total
+
+
+def _mat_inv_exact(mat: list[list[Fraction]]) -> list[list[Fraction]]:
+    """Exact rational matrix inverse via Gauss-Jordan elimination."""
+    n = len(mat)
+    aug = [
+        [Fraction(mat[r][c]) for c in range(n)]
+        + [Fraction(1 if r == c else 0) for c in range(n)]
+        for r in range(n)
+    ]
+    for col in range(n):
+        piv = next((r for r in range(col, n) if aug[r][col] != 0), -1)
+        if piv < 0:
+            raise ValueError("Singular rational matrix")
+        aug[col], aug[piv] = aug[piv], aug[col]
+        pv = aug[col][col]
+        for c in range(col, 2 * n):
+            aug[col][c] /= pv
+        for r in range(n):
+            if r != col and aug[r][col] != 0:
+                fac = aug[r][col]
+                for c in range(col, 2 * n):
+                    aug[r][c] -= fac * aug[col][c]
+    return [row[n:] for row in aug]
+
+
+def _mat_mul_exact(a: list[list[Fraction]], b: list[list[Fraction]]) -> list[list[Fraction]]:
+    n, p, m = len(a), len(b), len(b[0])
+    return [
+        [sum((a[i][k] * b[k][j] for k in range(p)), Fraction(0)) for j in range(m)]
+        for i in range(n)
+    ]
+
+
 def verify_bilateral_null_tests() -> dict[str, Any]:
-    """Proposition 1(a)-(c): Bilateral null tests <=> rank-at-most-1 increment + cycle witness."""
+    """Proposition 1(a)-(c): Bilateral null tests <=> rank-at-most-1 increment + real 4-cycle resolvent witness."""
     a = [Fraction(2), Fraction(-1), Fraction(3)]
     b = [Fraction(1), Fraction(4), Fraction(-2)]
     lam = Fraction(5, 2)
@@ -101,12 +164,61 @@ def verify_bilateral_null_tests() -> dict[str, Any]:
     if not (passes_right and not passes_left):
         raise AssertionError("One-sided foil failed expected separation")
 
-    cycle_4_return_at_3_with_2_active = Fraction(0)
-    cycle_4_return_at_3_with_3_active = Fraction(1, 2) ** 3
+    # Proposition 1(c) sharp (k+2)-cycle threshold at k=2 (directed 4-cycle 0->1->2->3->0, gains 1/2):
+    # Compute genuine resolvent R_S = (I - B L_S)^{-1} B across all 16 subsets S subseteq {0,1,2,3}.
+    b_cyc4 = [[Fraction(0)] * 4 for _ in range(4)]
+    for src in range(4):
+        b_cyc4[(src + 1) % 4][src] = Fraction(1)
+
+    r_by_sub: dict[frozenset[int], list[list[Fraction]]] = {}
+    for card in range(5):
+        for sub_tup in combinations(range(4), card):
+            s_set = frozenset(sub_tup)
+            i_minus_bl = [
+                [
+                    (Fraction(1) if r == c else Fraction(0))
+                    - b_cyc4[r][c] * (Fraction(1, 2) if c in s_set else Fraction(0))
+                    for c in range(4)
+                ]
+                for r in range(4)
+            ]
+            r_by_sub[s_set] = _mat_mul_exact(_mat_inv_exact(i_minus_bl), b_cyc4)
+
+    for s_set, r_mat in r_by_sub.items():
+        if len(s_set) <= 2:
+            for unswitched in range(4):
+                if unswitched not in s_set and r_mat[unswitched][unswitched] != 0:
+                    raise AssertionError(f"Unexpected nonzero return on |S|<=2: {s_set} at {unswitched}")
+
+    cube_edges_verified = 0
+    for s_set, r_s in r_by_sub.items():
+        for site_i in range(4):
+            if site_i in s_set:
+                continue
+            r_next = r_by_sub[s_set | {site_i}]
+            denom = Fraction(1) - Fraction(1, 2) * r_s[site_i][site_i]
+            lam_edge = Fraction(1, 2) / denom
+            col_a = [r_s[r][site_i] for r in range(4)]
+            row_b = [r_s[site_i][c] for c in range(4)]
+            for r in range(4):
+                for c in range(4):
+                    if r_next[r][c] - r_s[r][c] != lam_edge * col_a[r] * row_b[c]:
+                        raise AssertionError("4-cycle resolvent violated bilateral rank-1 edge increment")
+            cube_edges_verified += 1
+
+    cycle_4_return_at_3_with_2_active = r_by_sub[frozenset({0, 1})][3][3]
+    cycle_4_return_at_3_with_3_active = r_by_sub[frozenset({0, 1, 2})][3][3]
+    if not (
+        cube_edges_verified == 32
+        and cycle_4_return_at_3_with_2_active == Fraction(0)
+        and cycle_4_return_at_3_with_3_active == Fraction(1, 8)
+    ):
+        raise AssertionError("Sharp 4-cycle resolvent verification failed")
 
     return {
         "rank1_passes_bilateral": True,
         "one_sided_foil_passes_right_only": True,
+        "cycle4_cube_edges_rank1_verified": cube_edges_verified,
         "cycle4_return_2_active": str(cycle_4_return_at_3_with_2_active),
         "cycle4_return_3_active": str(cycle_4_return_at_3_with_3_active),
     }
@@ -222,7 +334,6 @@ def _constructive_b1_local_rewrite(
         s_idx_in_pi = start_ord.index(s_min)
         prefix = start_ord[: s_idx_in_pi + 1]
         backbone, folds = fold_to_monotone(prefix, pi_pos, sig_orig_pos)
-        # Since s_min is global sigma-minimum, backbone is strictly pi-increasing and sigma-decreasing
         for q in range(len(backbone) - 1):
             apply_pair_swap(backbone[q], backbone[q + 1], pi_pos, sig_orig_pos)
         for u_set in reversed(folds):
@@ -243,7 +354,6 @@ def _constructive_b1_local_rewrite(
             return
 
         x_el, u_el = pi_sub[-2], pi_sub[-1]
-        # Reverse sigma if needed (undirected W_sigma is reversal-invariant) so x_el <_{sig} u_el
         if sig_sub.index(u_el) < sig_sub.index(x_el):
             sig_work = list(reversed(sig_sub))
         else:
@@ -253,16 +363,14 @@ def _constructive_b1_local_rewrite(
         u_idx = sig_work.index(u_el)
         v_el = sig_work[u_idx - 1]
         x_idx = sig_work.index(x_el)
-        a_interval = sig_work[x_idx : u_idx]  # [x_el ... v_el] in sig_work order
+        a_interval = sig_work[x_idx : u_idx]
         has_succ = (u_idx + 1 < m_len)
         w_el = sig_work[u_idx + 1] if has_succ else -1
 
-        # Determine target anchor z_target in A before induction
         need_quad_bridge = has_succ and (pi_pos[v_el] < pi_pos[w_el] < pi_pos[x_el])
         if not need_quad_bridge:
             z_target = v_el
         else:
-            # Preview pi-decreasing backbone of A to locate straddling edge (z_target, y_el)
             sim_cur = a_interval[:]
             while len(sim_cur) >= 3:
                 ext_i = next(
@@ -277,46 +385,37 @@ def _constructive_b1_local_rewrite(
                 if ext_i < 0:
                     break
                 sim_cur.pop(ext_i)
-            # sim_cur runs from x_el down to v_el in strictly pi-decreasing order
             straddle_q = next(
                 q for q in range(len(sim_cur) - 1) if pi_pos[sim_cur[q + 1]] < pi_pos[w_el] < pi_pos[sim_cur[q]]
             )
             z_target = sim_cur[straddle_q]
 
-        # Step 2a: Convert trailing edge e(x_el, u_el) -> e(z_target, u_el) along pi_sub[:-1]
         pi_without_u = pi_sub[:-1]
         if z_target != x_el:
             z_pi_idx = pi_without_u.index(z_target)
-            suffix_chain = pi_without_u[z_pi_idx:]  # z_target ... x_el (pi-increasing)
+            suffix_chain = pi_without_u[z_pi_idx:]
             backbone_pre, folds_pre = fold_to_monotone(suffix_chain, pi_pos, sw_pos)
-            # Since sw_pos[x_el] <= sw_pos[z_target] < sw_pos[u_el], backbone_pre is sw_pos-decreasing!
             for q in range(len(backbone_pre) - 1, 0, -1):
                 u_triple = {backbone_pre[q - 1], backbone_pre[q], u_el}
                 apply_subset_rule(u_triple, pi_pos, sw_pos)
             for u_set in reversed(folds_pre):
                 apply_subset_rule(u_set, sw_pos, pi_pos)
 
-        # Step 2b: Recursively transform W_pi(T \ {u_el}) -> W_{sig_work}(T \ {u_el})
         transform_scalar(pi_without_u, sig_work[:-1] if not has_succ else [z for z in sig_work if z != u_el])
 
-        # Step 2c: Insert u_el between v_el and w_el in W_{sig_work}(T)
         if not has_succ:
             return
         if pi_pos[w_el] < pi_pos[v_el]:
             apply_subset_rule({w_el, v_el, u_el}, pi_pos, sw_pos)
             return
 
-        # Subcase v <_pi w <_pi x <_pi u: fold A (sw_pos-sorted) into pi-decreasing backbone
         backbone_a, folds_a = fold_to_monotone(a_interval, sw_pos, pi_pos)
         q_idx = backbone_a.index(z_target)
         y_el = backbone_a[q_idx + 1]
-        # Slide e(v_el, w_el) -> e(y_el, w_el) backward along tail backbone_a[q_idx+1:]
         for idx_t in range(len(backbone_a) - 1, q_idx + 1, -1):
             apply_subset_rule({backbone_a[idx_t - 1], backbone_a[idx_t], w_el}, sw_pos, pi_pos)
-        # Apply 3-rule on {y_el, w_el, z_target} (sw -> pi) and 4-rule on {y_el, w_el, z_target, u_el} (pi -> sw)
         apply_subset_rule({y_el, w_el, z_target}, sw_pos, pi_pos)
         apply_subset_rule({y_el, w_el, z_target, u_el}, pi_pos, sw_pos)
-        # Slide e(y_el, u_el) -> e(v_el, u_el) forward along tail backbone_a[q_idx+1:]
         for idx_t in range(q_idx + 1, len(backbone_a) - 1):
             apply_subset_rule({backbone_a[idx_t], backbone_a[idx_t + 1], u_el}, pi_pos, sw_pos)
         for u_set in reversed(folds_a):
@@ -371,13 +470,11 @@ class _AffineForm:
         lo, hi = self.bounds()
         if lo <= 0 <= hi:
             return None
-        # Rigorous Chebyshev/secant enclosure of 1/x on [lo, hi] (same sign)
         inv_lo = Fraction(1) / lo
         inv_hi = Fraction(1) / hi
         mid_x = Fraction(1, 2) * (lo + hi)
         inv_mid = Fraction(1) / mid_x
         slope = -Fraction(1) / (lo * hi)
-        # On [lo, hi], 1/x is convex for lo > 0 (concave for hi < 0); bound max deviation from Taylor/secant
         end_err_lo = abs(inv_lo - (inv_mid + slope * (lo - self.c0)))
         end_err_hi = abs(inv_hi - (inv_mid + slope * (hi - self.c0)))
         rem = max(end_err_lo, end_err_hi)
@@ -393,10 +490,6 @@ def _propagate_b1_affine_continuation(
     noise_radius: Fraction,
     candidate_orders: list[list[int]],
 ) -> tuple[str, tuple[Fraction, Fraction] | None]:
-    """Propagates noisy subset observations (|T| <= 2) with correlated error symbols xi_r in [-1, 1]
-    through single-site denominators d_i(xi) and normalized pair weights c_{ij}(xi) = D_{ij}(xi)/(d_i(xi) d_j(xi))
-    across admissible topological orders, returning ('OPEN/UNCERTIFIED', None) fail-closed if 0 in any d_i(xi).
-    """
     fresh = [0]
 
     def obs_af(sub: tuple[int, ...]) -> _AffineForm:
@@ -417,8 +510,6 @@ def _propagate_b1_affine_continuation(
 
     c_forms: dict[tuple[int, int], _AffineForm] = {}
     for i, j in combinations(range(n_sites), 2):
-        # D_{i,j} = y({i,j}) - y({i}) - y({j}) + y(empty) = d_i + y({i,j}) - y({i}) ... wait:
-        # In B1: y({i,j}) - y(empty) = d_i + d_j + d_i d_j c_{ij} => D_{i,j} = y({i,j}) - y(empty) - d_i - d_j
         y_ij = obs_af((i, j))
         d_ij = y_ij.add(af_empty, sign=-1).add(d_forms[i], sign=-1).add(d_forms[j], sign=-1)
         c_ij = d_ij.mul(d_inv_forms[i], fresh).mul(d_inv_forms[j], fresh)
@@ -450,9 +541,8 @@ def _propagate_b1_affine_continuation(
 def verify_four_switch_threshold_and_rewriting() -> dict[str, Any]:
     """Propositions 2 & 3: 3-vs-2 witness, sharp 4-switch separation (24 vs 26),
     step-by-step product-invariant constructive division-free local B1 multiset rewriting,
-    noisy e=4mE step bound, and real outward affine-interval continuation gate.
+    normalized m=3 class-B1 noisy e=4mE step & global Lipschitz bound, and outward affine-interval gate.
     """
-    # 1. Explicit 3-vs-2 pair-insufficiency witness
     c_zero = [[Fraction(0)] * 3 for _ in range(3)]
     c_half = [
         [Fraction(0) if i == j else Fraction(-1, 2) for j in range(3)]
@@ -469,7 +559,6 @@ def verify_four_switch_threshold_and_rewriting() -> dict[str, Any]:
     if not (full3_a == Fraction(3) and full3_b == Fraction(2)):
         raise AssertionError("3-vs-2 full-triple separation failed")
 
-    # 2. Sharp 4-switch B1 separation: orders [0,1,2,3] vs [1,3,0,2]
     color_a_edges = {(0, 1), (1, 0), (2, 3), (3, 2), (0, 3), (3, 0)}
     c4 = [
         [
@@ -498,7 +587,6 @@ def verify_four_switch_threshold_and_rewriting() -> dict[str, Any]:
     if not (checked_le3 == 15 and val_1234 == Fraction(24) and val_2413 == Fraction(26)):
         raise AssertionError("Sharp 4-switch 24 vs 26 witness failed")
 
-    # 3. Exhaustive 5-switch uniqueness + STEP-BY-STEP invariant division-free local multiset rewriting
     c5_parity = [
         [
             Fraction(0)
@@ -508,7 +596,6 @@ def verify_four_switch_threshold_and_rewriting() -> dict[str, Any]:
         ]
         for i in range(5)
     ]
-    # Block-equivalent B1 matrix where {1, 2, 3} are twin-coupled (3! * 2 = 12 equivalent orders)
     c5_equiv = [
         [Fraction(0) if i == j else Fraction(3, 5) for j in range(5)]
         for i in range(5)
@@ -555,39 +642,134 @@ def verify_four_switch_threshold_and_rewriting() -> dict[str, Any]:
                 ):
                     raise AssertionError("Step-by-step B1 product invariance or 4-switch sufficiency failed")
 
-    # 4. Noisy 3-channel (m=3) step-by-step perturbation check against e = 4 m E
+    # 4. Normalized m=3 class-B1 perturbation check strictly within Prop. 3(c)'s l(P_i)=l(P'_i)=1 class:
+    # Shared functional l(v) = v_0 in [-1, 1]^3; both models A (order [0,1,2,3,4]) and B (order [4,3,1,2,0])
+    # are genuine class-B1 models whose <=4-switch responses differ by delta > 0.
+    n_sites = 5
     m_dim = 3
-    e_norm = Fraction(1, 500)
-    e_cap = 4 * m_dim * e_norm
-    c5_noisy = [
+    base_vec_a = [Fraction(1), Fraction(0), Fraction(-1, 2)]
+    base_vec_b = [Fraction(1), Fraction(1, 20000), Fraction(-1, 2)]
+    d5_a = [Fraction(1)] * 5
+    d5_b = [Fraction(1) + Fraction((-1) ** i, 50000) for i in range(5)]
+    # Shared functional l(v) = v_0 => first coordinate of every P_i and P'_i is identically 1!
+    p5_a = [[Fraction(1), Fraction(-1, 2), Fraction(1, 4)] for _ in range(5)]
+    p5_b = [
+        [Fraction(1), Fraction(-1, 2) + Fraction((i % 3) - 1, 25000), Fraction(1, 4) - Fraction(i % 2, 25000)]
+        for i in range(5)
+    ]
+    c5_b = [
         [
-            Fraction(0) if i == j else c5_equiv[i][j] + Fraction((i + j + 1) % 3 - 1, 1000)
+            Fraction(0) if i == j else c5_equiv[i][j] + Fraction(((i + j) % 3) - 1, 40000)
             for j in range(5)
         ]
         for i in range(5)
     ]
-    p5_noisy = [
-        [Fraction(3, 4), Fraction(-1, 2), Fraction(1, 4)],
-        [Fraction(3, 4) + Fraction(1, 2000), Fraction(-1, 2), Fraction(1, 4)],
-        [Fraction(3, 4), Fraction(-1, 2) - Fraction(1, 2000), Fraction(1, 4)],
-        [Fraction(3, 4), Fraction(-1, 2), Fraction(1, 4) + Fraction(1, 2000)],
-        [Fraction(3, 4) - Fraction(1, 2000), Fraction(-1, 2), Fraction(1, 4)],
-    ]
+    ord_a = [0, 1, 2, 3, 4]
+    ord_b = [4, 3, 1, 2, 0]
+
+    y_tab_a: dict[tuple[int, ...], list[Fraction]] = {}
+    y_tab_b: dict[tuple[int, ...], list[Fraction]] = {}
+    delta_le4 = Fraction(0)
+    m_bound = Fraction(1)
+    gamma_floor: Fraction | None = None
+
+    for r in range(n_sites + 1):
+        for sub in combinations(range(n_sites), r):
+            ya = _b1_response_vec(base_vec_a, d5_a, p5_a, c5_equiv, ord_a, sub)
+            yb = _b1_response_vec(base_vec_b, d5_b, p5_b, c5_b, ord_b, sub)
+            y_tab_a[sub] = ya
+            y_tab_b[sub] = yb
+            if r <= 4:
+                diff_inf = max(abs(ya[ch] - yb[ch]) for ch in range(m_dim))
+                delta_le4 = max(delta_le4, diff_inf)
+            if 1 <= r <= 4:
+                ord_t_a = [x for x in ord_a if x in set(sub)]
+                ord_t_b = [x for x in ord_b if x in set(sub)]
+                dt_a_scale = Fraction(1)
+                dt_b_scale = Fraction(1)
+                for node in sub:
+                    dt_a_scale *= d5_a[node]
+                    dt_b_scale *= d5_b[node]
+                dt_a_scale *= _b1_chain_weight(c5_equiv, ord_t_a)
+                dt_b_scale *= _b1_chain_weight(c5_b, ord_t_b)
+                norm_dt_a = max(abs(p5_a[ord_t_a[0]][ch] * dt_a_scale) for ch in range(m_dim))
+                norm_dt_b = max(abs(p5_b[ord_t_b[0]][ch] * dt_b_scale) for ch in range(m_dim))
+                m_bound = max(m_bound, norm_dt_a, norm_dt_b)
+                if r == 1:
+                    g_here = min(norm_dt_a, norm_dt_b)
+                    gamma_floor = g_here if gamma_floor is None else min(gamma_floor, g_here)
+
+    assert gamma_floor is not None and gamma_floor > 0 and delta_le4 > 0
+    a_const = min(Fraction(1), gamma_floor / (4 * n_sites))
+    b_const = m_dim * m_bound
+    c_const = (m_dim * m_bound) / (a_const * a_const)
+    h_const = m_bound / a_const
+    e_const = max(
+        (c_const ** (1 - r))
+        * (
+            (Fraction(2 ** r) / (a_const ** r))
+            + (Fraction(2 * m_dim * r) * m_bound / (a_const ** (r + 1)))
+        )
+        * delta_le4
+        for r in range(1, 5)
+    )
+    e_cap = 4 * m_dim * e_const
+
+    # Normalized edge weights w_{ij} = c_{ij}/C (|w_{ij}| <= 1) and profiles tilde_P_i = P_i/H (||tilde_P_i||_inf <= 1)
+    w5_norm_b = [[c5_b[i][j] / c_const for j in range(5)] for i in range(5)]
+    tilde_p5_b = [[p5_b[i][ch] / h_const for ch in range(m_dim)] for i in range(5)]
+    if not (
+        all(p5_a[i][0] == 1 and p5_b[i][0] == 1 for i in range(5))
+        and all(abs(w5_norm_b[i][j]) <= 1 for i in range(5) for j in range(5))
+        and all(abs(tilde_p5_b[i][ch]) <= 1 for i in range(5) for ch in range(m_dim))
+    ):
+        raise AssertionError("Prop. 3(c) normalization preconditions l(P_i)=1, |w_ij|<=1, ||tilde_P||<=1 failed")
+
     noisy_steps, _, noisy_max_step_jump = _constructive_b1_local_rewrite(
-        [0, 1, 2, 3, 4],
-        [4, 3, 1, 2, 0],
-        c5_noisy,
-        p_vecs=p5_noisy,
+        ord_a,
+        ord_b,
+        w5_norm_b,
+        p_vecs=tilde_p5_b,
         require_step_invariance=False,
         step_error_cap=e_cap,
     )
-    if noisy_steps > bound_k5 or noisy_max_step_jump > e_cap:
-        raise AssertionError("Noisy B1 rewrite exceeded step cap 4mE")
+    full_diff_5 = max(abs(y_tab_a[(0, 1, 2, 3, 4)][ch] - y_tab_b[(0, 1, 2, 3, 4)][ch]) for ch in range(m_dim))
+    lipschitz_rhs_5 = delta_le4
+    for k_sub in range(1, 6):
+        l_k = (8 * ((k_sub - 1) ** 2) + k_sub - 1) * h_const * m_dim * e_const + e_const
+        j_k = (c_const ** (k_sub - 1)) * (
+            (b_const ** k_sub) * l_k + 2 * k_sub * m_dim * delta_le4 * (b_const ** (k_sub - 1)) * h_const
+        )
+        term_k = min(Fraction(2 ** k_sub) * delta_le4, j_k) if k_sub <= 4 else j_k
+        lipschitz_rhs_5 += math.comb(5, k_sub) * term_k
+    if not (noisy_steps <= bound_k5 and noisy_max_step_jump <= e_cap and full_diff_5 <= lipschitz_rhs_5):
+        raise AssertionError("Normalized m=3 Prop. 3(c) step or global Lipschitz bound failed")
 
-    # 5. Real outward rational affine-interval propagation through denominators d_i(xi) & admissible orders:
-    # (a) Conditional separation when an externally certified complete order class is given;
-    # (b) Unconditional OPEN/UNCERTIFIED overlap across all 5! = 120 orders (plus exact 1907/120 collision witness);
-    # (c) Faint single-switch visibility where 0 enters denominator enclosure d_0(xi) -> fail-closed OPEN/UNCERTIFIED.
+    # Negative-control discriminating witness for exponential growth in n (Prop. 3(c) / Step 7 P2):
+    # On n=6 scalar unit-profile switches (d_i=1) with c_{ij}=2 except c_{01} perturbed from 2 to 2 - eta (eta=1/1000),
+    # an r-subset containing {0,1} shifts by eta * sum_{j=0}^{r-2} C(r-2, j) 2^j = 3^{r-2} * eta, so
+    # max_{|T| <= 4} |Delta y(T)| = 9*eta = 9/1000, whereas |Delta y(Z)| at |T|=6 equals 81*eta = 81/1000 (9x amplification).
+    eta_exp = Fraction(1, 1000)
+    c6_hi = [[Fraction(0) if i == j else Fraction(2) for j in range(6)] for i in range(6)]
+    c6_lo = [row[:] for row in c6_hi]
+    c6_lo[0][1] = c6_lo[1][0] = Fraction(2) - eta_exp
+    ord6 = [0, 1, 2, 3, 4, 5]
+    d6_unit = [Fraction(1)] * 6
+    delta6_le4 = max(
+        abs(_b1_response(Fraction(0), d6_unit, c6_hi, ord6, sub) - _b1_response(Fraction(0), d6_unit, c6_lo, ord6, sub))
+        for r in range(5)
+        for sub in combinations(range(6), r)
+    )
+    diff6_full = abs(
+        _b1_response(Fraction(0), d6_unit, c6_hi, ord6, (0, 1, 2, 3, 4, 5))
+        - _b1_response(Fraction(0), d6_unit, c6_lo, ord6, (0, 1, 2, 3, 4, 5))
+    )
+    if not (delta6_le4 == 9 * eta_exp and diff6_full == 81 * eta_exp and delta6_le4 < diff6_full):
+        raise AssertionError(
+            f"Negative-control amplification witness mismatch: delta6_le4={delta6_le4}, diff6_full={diff6_full}"
+        )
+
+    # 5. Real outward rational affine-interval propagation
     equiv_candidates = [[0, 1, 2, 3, 4], [0, 3, 2, 1, 4], [4, 2, 1, 3, 0]]
     all_120_orders = [list(p) for p in permutations(range(5))]
     y_obs_model_a = {
@@ -615,7 +797,6 @@ def verify_four_switch_threshold_and_rewriting() -> dict[str, Any]:
         "CERTIFIED_SEPARATED_GIVEN_ORDER_CLASS" if cond_separated else "OPEN/UNCERTIFIED"
     )
 
-    # Unconditional hull over all 120 permutations when only scalar <=2-switch tables are given:
     stat_a_all, bounds_a_all = _propagate_b1_affine_continuation(
         y_obs_model_a, Fraction(1, 2000), all_120_orders
     )
@@ -633,8 +814,6 @@ def verify_four_switch_threshold_and_rewriting() -> dict[str, Any]:
     uncond_cert_status = (
         "CERTIFIED_SEPARATED_GIVEN_ORDER_CLASS" if uncond_separated else "OPEN/UNCERTIFIED"
     )
-    # Exact collision regression witness within eps = 1/2000: perturbing y_{2,4} on Model A by +1/2160 < 1/2000
-    # makes order [3, 2, 4, 1, 0] match Model B on order [4, 2, 0, 3, 1] at 1907/120!
     c5_a_pert = [row[:] for row in c5_equiv]
     c5_a_pert[2][4] = c5_a_pert[4][2] = c5_equiv[2][4] + Fraction(1, 2160)
     coll_a = _b1_response(Fraction(1), d5, c5_a_pert, [3, 2, 4, 1, 0], (0, 1, 2, 3, 4))
@@ -648,7 +827,6 @@ def verify_four_switch_threshold_and_rewriting() -> dict[str, Any]:
     ):
         raise AssertionError("Unconditional 120-order overlap & 1907/120 collision regression failed")
 
-    # Faint single-switch visibility where 0 enters denominator enclosure d_0(xi) -> fail-closed OPEN/UNCERTIFIED
     d5_faint = [Fraction(1, 1000), Fraction(1), Fraction(1), Fraction(1), Fraction(1)]
     y_obs_faint = {
         sub: _b1_response(Fraction(1), d5_faint, c5_equiv, ref_ord5, sub)
@@ -672,21 +850,62 @@ def verify_four_switch_threshold_and_rewriting() -> dict[str, Any]:
         "four_switch_full_values": [int(val_1234), int(val_2413)],
         "five_switch_equiv_orders_rewritten_step_invariant": equiv_orders_rewritten,
         "constructive_local_rewrite_max_vs_bound_k5": [max_observed_local_rewrites, bound_k5],
-        "noisy_step_jump_le_4mE": [str(noisy_max_step_jump), str(e_cap)],
+        "normalized_m3_b1_step_jump_le_4mE": True,
+        "normalized_m3_b1_global_lipschitz_verified": True,
         "interval_gate_statuses": [cond_cert_status, uncond_cert_status, uncert_status],
         "unconditional_order_collision_witness": str(coll_a),
     }
 
 
+def _s_exp_int(r_val: float, t_val: float) -> float:
+    half_rt = 0.5 * r_val * t_val
+    if abs(half_rt) < 1e-10:
+        return t_val * (1.0 - 0.5 * half_rt + (half_rt * half_rt) / 6.0)
+    return (1.0 - math.exp(-half_rt)) / (0.5 * r_val)
+
+
+def _solve_four_cell_k(a_bl: float, b_br: float, c_tl: float, d_tr: float) -> float:
+    """Unique root K of S_K(a)*S_K(d) = S_{-K}(b)*S_{-K}(c) via bisection."""
+    def diff(k_val: float) -> float:
+        return _s_exp_int(k_val, a_bl) * _s_exp_int(k_val, d_tr) - _s_exp_int(-k_val, b_br) * _s_exp_int(-k_val, c_tl)
+
+    lo, hi = -1.0, 1.0
+    while diff(lo) < 0.0:
+        lo *= 2.0
+    while diff(hi) > 0.0:
+        hi *= 2.0
+    for _ in range(90):
+        mid = 0.5 * (lo + hi)
+        if diff(mid) > 0.0:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
 def verify_volterra_and_cell_blind_ripples() -> dict[str, Any]:
-    """Proposition 4: O(N^-2) midpoint Volterra convergence & F_{delta,m} + unbounded curvature witness."""
+    """Proposition 4: Uniform & variable-density O(N^-2) midpoint Volterra convergence,
+    2x2 Frank-copula curvature root & block-merge enclosure, and Lorentzian scalar curvature
+    R_{delta,m}(i/n,j/n)=4*delta*(2*pi*m*n)^2 + midpoint cosine mean-curvature counterworld.
+    """
     i0_exact = math.fsum(1.0 / (math.factorial(k) ** 2) for k in range(25))
 
-    def discrete_midpoint_chain_sum(n_grid: int) -> float:
-        w = 1.0 / (n_grid * n_grid)
+    def discrete_volterra_sum(n_grid: int, alpha: float, var_density: bool = False) -> float:
+        h = 1.0 / n_grid
+        if not var_density:
+            weights = [[1.0 / (n_grid * n_grid) for _ in range(n_grid)] for _ in range(n_grid)]
+        else:
+            # Exact integral of positive Lipschitz density p(u,v) = 1 + 0.3*u + 0.2*v over each cell
+            weights = [
+                [
+                    (h * h) * (1.0 + 0.3 * ((i + 0.5) * h) + 0.2 * ((j + 0.5) * h))
+                    for j in range(n_grid)
+                ]
+                for i in range(n_grid)
+            ]
         total = 1.0
-        dp = [[w for _ in range(n_grid)] for _ in range(n_grid)]
-        for _step in range(1, min(18, n_grid * n_grid) + 1):
+        dp = [row[:] for row in weights]
+        for _step in range(1, min(22, n_grid * n_grid) + 1):
             step_sum = math.fsum(dp[i][j] for i in range(n_grid) for j in range(n_grid))
             total += step_sum
             if step_sum < 1e-15:
@@ -701,50 +920,145 @@ def verify_volterra_and_cell_blind_ripples() -> dict[str, Any]:
                     qp = (
                         rect_pref[i - 1][j]
                         + rect_pref[i][j - 1]
-                        - (rect_pref[i - 1][j - 1] if (i > 0 and j > 0) else 0.0)
-                        + (dp[i - 1][j - 1] if (i > 0 and j > 0) else 0.0)
+                        - rect_pref[i - 1][j - 1]
+                        + dp[i - 1][j - 1]
                     ) if (i > 0 and j > 0) else 0.0
                     row_pref[i][j] = rp
                     col_pref[i][j] = cp
                     rect_pref[i][j] = qp
             dp = [
-                [w * (rect_pref[i][j] + 0.5 * row_pref[i][j] + 0.5 * col_pref[i][j]) for j in range(n_grid)]
+                [weights[i][j] * (rect_pref[i][j] + alpha * row_pref[i][j] + alpha * col_pref[i][j]) for j in range(n_grid)]
                 for i in range(n_grid)
             ]
         return total
 
-    err_n8 = abs(discrete_midpoint_chain_sum(8) - i0_exact)
-    err_n16 = abs(discrete_midpoint_chain_sum(16) - i0_exact)
+    err_n8 = abs(discrete_volterra_sum(8, 0.5, False) - i0_exact)
+    err_n16 = abs(discrete_volterra_sum(16, 0.5, False) - i0_exact)
     ratio_8_16 = err_n8 / err_n16
     if not (3.8 < ratio_8_16 < 4.2):
-        raise AssertionError(f"Expected quadratic O(N^-2) ratio ~4, got {ratio_8_16}")
+        raise AssertionError(f"Expected uniform quadratic O(N^-2) ratio ~4, got {ratio_8_16}")
 
+    # Variable positive Lipschitz density p(u,v) = 1 + 0.3*u + 0.2*v (x = -1): Richardson reference from N=32, 64
+    v32 = discrete_volterra_sum(32, 0.5, True)
+    v64 = discrete_volterra_sum(64, 0.5, True)
+    v_ref = v64 + (v64 - v32) / 3.0
+    var_err8 = abs(discrete_volterra_sum(8, 0.5, True) - v_ref)
+    var_err16 = abs(discrete_volterra_sum(16, 0.5, True) - v_ref)
+    var_ratio_8_16 = var_err8 / var_err16
+    uncorr_err8 = abs(discrete_volterra_sum(8, 0.0, True) - v_ref)
+    uncorr_err16 = abs(discrete_volterra_sum(16, 0.0, True) - v_ref)
+    uncorr_ratio_8_16 = uncorr_err8 / uncorr_err16
+    if not (3.8 < var_ratio_8_16 < 4.2 and 1.8 < uncorr_ratio_8_16 < 2.2):
+        raise AssertionError("Variable-density O(N^-2) midpoint vs O(N^-1) unweighted check failed")
+
+    # Proposition 4(b): 3x3 positive grid -> 4 fine 2x2 roots & 4 coarse 2x2 block-merge roots enclosed
+    grid3 = [
+        [0.08, 0.11, 0.09],
+        [0.10, 0.17, 0.12],
+        [0.07, 0.13, 0.15],
+    ]
+    fine_roots = [
+        _solve_four_cell_k(grid3[i][j], grid3[i + 1][j], grid3[i][j + 1], grid3[i + 1][j + 1])
+        for i in range(2)
+        for j in range(2)
+    ]
+    k_min_fine, k_max_fine = min(fine_roots), max(fine_roots)
+    merges_checked = 0
+    for split_u in (1, 2):
+        for split_v in (1, 2):
+            a_c = sum(grid3[i][j] for i in range(split_u) for j in range(split_v))
+            b_c = sum(grid3[i][j] for i in range(split_u, 3) for j in range(split_v))
+            c_c = sum(grid3[i][j] for i in range(split_u) for j in range(split_v, 3))
+            d_c = sum(grid3[i][j] for i in range(split_u, 3) for j in range(split_v, 3))
+            k_coarse = _solve_four_cell_k(a_c, b_c, c_c, d_c)
+            if not (k_min_fine < k_coarse < k_max_fine):
+                raise AssertionError("2x2 Frank-copula block-merge enclosure violated")
+            merges_checked += 1
+
+    # Proposition 4(c): Exact Lorentzian metric F_{delta,m}(u,v) = 1 + delta*sin(2*pi*m*n*u)*sin(2*pi*m*n*v)
+    # with |delta| = 0.6 < 1, p = F/4, R_{delta,m}(i/n, j/n) = 4*F^{-1}*d_u d_v ln F = 4*delta*(2*pi*m*n)^2.
     n_cells = 4
-    f0 = 4.0
-    delta = 1.5
+    delta = 0.6
     max_cell_integral_dev = 0.0
-    peak_laplacian_values = []
+    lorentzian_vertex_curvatures = []
     for m_freq in (1, 2, 5):
         q_pts = 24
         h = 1.0 / (n_cells * q_pts)
-        cell_int = math.fsum(
-            (f0 + delta * math.sin(2.0 * math.pi * m_freq * n_cells * (r + 0.5) * h)
-             * math.sin(2.0 * math.pi * m_freq * n_cells * (s + 0.5) * h))
+        omega = 2.0 * math.pi * m_freq * n_cells
+        cell_mass_p = math.fsum(
+            0.25 * (1.0 + delta * math.sin(omega * (r + 0.5) * h) * math.sin(omega * (s + 0.5) * h))
             * (h * h)
             for r in range(q_pts)
             for s in range(q_pts)
         )
-        max_cell_integral_dev = max(max_cell_integral_dev, abs(cell_int - f0 / (n_cells ** 2)))
-        peak_laplacian_values.append(round(8.0 * (math.pi ** 2) * (m_freq ** 2) * (n_cells ** 2) * delta, 6))
+        max_cell_integral_dev = max(max_cell_integral_dev, abs(cell_mass_p - 1.0 / (4.0 * (n_cells ** 2))))
+        # Finite-difference check of R(0,0) = 4 * F(0,0)^{-1} * d_u d_v ln F(0,0) against 4*delta*omega^2
+        eps_fd = 1e-6 / (m_freq * n_cells)
+        ln_pp = math.log(1.0 + delta * math.sin(omega * eps_fd) * math.sin(omega * eps_fd))
+        ln_pm = math.log(1.0 + delta * math.sin(omega * eps_fd) * math.sin(-omega * eps_fd))
+        ln_mp = math.log(1.0 + delta * math.sin(-omega * eps_fd) * math.sin(omega * eps_fd))
+        ln_mm = math.log(1.0 + delta * math.sin(-omega * eps_fd) * math.sin(-omega * eps_fd))
+        r_fd = 4.0 * (ln_pp - ln_pm - ln_mp + ln_mm) / (4.0 * eps_fd * eps_fd)
+        r_exact = 4.0 * delta * (omega ** 2)
+        if abs(r_fd - r_exact) / r_exact > 1e-6:
+            raise AssertionError("Lorentzian vertex curvature finite-difference check failed")
+        lorentzian_vertex_curvatures.append(round(r_exact, 6))
 
+    # Midpoint 2x2 cosine mean-curvature witness p(u,v) = 1 + delta*f(u)*f(v), f(u) = (cos(pi*u)+3*cos(3*pi*u))/4
+    def f_cos(u_val: float) -> float:
+        return 0.25 * (math.cos(math.pi * u_val) + 3.0 * math.cos(3.0 * math.pi * u_val))
+
+    def f_cos_antideriv(u_val: float) -> float:
+        return (math.sin(math.pi * u_val) + math.sin(3.0 * math.pi * u_val)) / (4.0 * math.pi)
+
+    for u_edge in (0.0, 0.5, 1.0):
+        if abs(f_cos_antideriv(u_edge)) > 1e-15:
+            raise AssertionError("Cosine witness antiderivative failed half-interval vanishing")
+
+    # 4-point composite Gauss-Legendre quadrature (exact to machine precision on non-periodic half-cells)
+    s30 = math.sqrt(30.0)
+    gl_n1 = math.sqrt(3.0 / 7.0 - (2.0 / 7.0) * math.sqrt(6.0 / 5.0))
+    gl_n2 = math.sqrt(3.0 / 7.0 + (2.0 / 7.0) * math.sqrt(6.0 / 5.0))
+    gl_w1 = (18.0 + s30) / 36.0
+    gl_w2 = (18.0 - s30) / 36.0
+    gl_nodes_weights = ((-gl_n2, gl_w2), (-gl_n1, gl_w1), (gl_n1, gl_w1), (gl_n2, gl_w2))
+    q_half = 8
+    h_half = 0.5 / q_half
+    for u0 in (0.0, 0.5):
+        pts_u = [
+            (u0 + (r + 0.5 + 0.5 * xi) * h_half, 0.5 * h_half * wi)
+            for r in range(q_half)
+            for xi, wi in gl_nodes_weights
+        ]
+        for v0 in (0.0, 0.5):
+            pts_v = [
+                (v0 + (s + 0.5 + 0.5 * xj) * h_half, 0.5 * h_half * wj)
+                for s in range(q_half)
+                for xj, wj in gl_nodes_weights
+            ]
+            cm_half = math.fsum(
+                (1.0 + delta * f_cos(u_pt) * f_cos(v_pt)) * wu * wv
+                for u_pt, wu in pts_u
+                for v_pt, wv in pts_v
+            )
+            max_cell_integral_dev = max(max_cell_integral_dev, abs(cm_half - 0.25))
+    mean_curv_integral = math.log(
+        ((1.0 + delta * f_cos(1.0) * f_cos(1.0)) * (1.0 + delta * f_cos(0.0) * f_cos(0.0)))
+        / ((1.0 + delta * f_cos(1.0) * f_cos(0.0)) * (1.0 + delta * f_cos(0.0) * f_cos(1.0)))
+    )
+    if abs(mean_curv_integral - 2.0 * math.log((1.0 + delta) / (1.0 - delta))) > 1e-14:
+        raise AssertionError("Midpoint cosine mean-curvature integral formula mismatch")
     if max_cell_integral_dev > 1e-14:
         raise AssertionError(f"Cell integral not ripple-blind: {max_cell_integral_dev}")
 
     return {
         "volterra_i0_exact": round(i0_exact, 10),
         "quadratic_convergence_ratio_8_to_16": round(ratio_8_16, 6),
+        "variable_density_quadratic_ratio_8_to_16": round(var_ratio_8_16, 6),
+        "four_cell_block_merges_enclosed": merges_checked,
         "max_cell_integral_deviation": max_cell_integral_dev,
-        "unbounded_interior_laplacian_peaks": peak_laplacian_values,
+        "lorentzian_vertex_curvatures": lorentzian_vertex_curvatures,
+        "cosine_mean_curvature_integral": round(mean_curv_integral, 9),
     }
 
 
@@ -786,7 +1100,11 @@ def _sample_certified_33_anchors() -> list[tuple[int, int, int, int, int, int]]:
 
 
 def verify_setkey_covering_and_seven_references(full_972888: bool = False) -> dict[str, Any]:
-    """Propositions 5 & 6: 5-state set-key covering counterwitness & certified 33-anchor 7-reference calibration."""
+    """Propositions 5 & 6: 5-state set-key covering counterwitness, capacity-128 prime table,
+    9-station delayed echo cancellation & thin-sheet Z/G separation, exact rational 528-pair
+    7-reference recovery, and 33-anchor 6-query counterworlds.
+    """
+    # Proposition 5(a): 5-state set-key covering counterwitness
     def f1(a: int, x: int) -> int:
         if x == 4:
             return 2 * a + 0
@@ -819,6 +1137,125 @@ def verify_setkey_covering_and_seven_references(full_972888: bool = False) -> di
     ]
     if uncovered_states != [4]:
         raise AssertionError("Expected state 4 to be the unique uncovered transient")
+
+    # Proposition 5(a): Capacity-128 pairing table (328 unordered pairs, 200 nontrivial, 31 primes, 13 free >64)
+    n_cap = 128
+    all_pairs_128 = [(a, b) for a in range(1, n_cap + 1) for b in range(a, n_cap // a + 1)]
+    nontrivial_pairs_128 = [(a, b) for a, b in all_pairs_128 if a >= 2 and b >= 2]
+    indecomposable_128 = [
+        k for k in range(2, n_cap + 1)
+        if not any(a * b == k for a, b in nontrivial_pairs_128)
+    ]
+    isolated_above_64 = [
+        p for p in indecomposable_128
+        if not any(a == p or b == p for a, b in nontrivial_pairs_128)
+    ]
+    mu_orig = {k: math.log(k) for k in range(1, n_cap + 1)}
+    mu_shifted = dict(mu_orig)
+    mu_shifted[127] += 1e-3
+    monotone_and_additive = (
+        all(mu_shifted[k] < mu_shifted[k + 1] for k in range(1, n_cap))
+        and all(abs(mu_shifted[a * b] - (mu_shifted[a] + mu_shifted[b])) < 1e-14 for a, b in all_pairs_128)
+    )
+    if not (
+        len(all_pairs_128) == 328
+        and len(nontrivial_pairs_128) == 200
+        and len(indecomposable_128) == 31
+        and len(isolated_above_64) == 13
+        and monotone_and_additive
+    ):
+        raise AssertionError("Capacity-128 pairing table verification failed")
+
+    # Proposition 5(b): Coupled cyclic phase quotients (cycles of periods 6, 12, 18 -> gcd = 6;
+    # tree reference pairs preserve quotient period 6, whereas a closed loop of coprime shift Delta=5 collapses period to 1)
+    cyc_lens = (6, 12, 18)
+    cyc_states = [(a, s) for a, ln in enumerate(cyc_lens) for s in range(ln)]
+
+    def quotient_period(ref_pairs: list[tuple[tuple[int, int], tuple[int, int]]]) -> int:
+        parent = {st: st for st in cyc_states}
+
+        def find(u_st: tuple[int, int]) -> tuple[int, int]:
+            while parent[u_st] != u_st:
+                parent[u_st] = parent[parent[u_st]]
+                u_st = parent[u_st]
+            return u_st
+
+        def union(u_st: tuple[int, int], v_st: tuple[int, int]) -> bool:
+            ru, rv = find(u_st), find(v_st)
+            if ru == rv:
+                return False
+            parent[rv] = ru
+            return True
+
+        for u0, v0 in ref_pairs:
+            union(u0, v0)
+        changed = True
+        while changed:
+            changed = False
+            for st_a in cyc_states:
+                for st_b in cyc_states:
+                    if find(st_a) == find(st_b):
+                        na = (st_a[0], (st_a[1] + 1) % cyc_lens[st_a[0]])
+                        nb = (st_b[0], (st_b[1] + 1) % cyc_lens[st_b[0]])
+                        if union(na, nb):
+                            changed = True
+        return len({find(st) for st in cyc_states})
+
+    tree_period = quotient_period([((0, 0), (1, 0)), ((1, 0), (2, 0))])
+    coprime_loop_period = quotient_period([((0, 0), (1, 0)), ((1, 0), (2, 0)), ((2, 0), (0, 5))])
+    if not (tree_period == math.gcd(*cyc_lens) == 6 and coprime_loop_period == 1):
+        raise AssertionError("Coupled cyclic phase quotient verification (Prop. 5(b)) failed")
+
+    # Proposition 5(c)-(d): 9-station delayed echo cancellation (6 interior segments) & thin-sheet Z/G separation
+    seg_times = [Fraction(3), Fraction(5), Fraction(2), Fraction(7), Fraction(4), Fraction(6), Fraction(3), Fraction(5)]
+    pos = [Fraction(0)]
+    for st in seg_times:
+        pos.append(pos[-1] + st)
+    s_del = [Fraction(2 + (p % 3)) for p in range(9)]
+    r_del = [Fraction(1 + ((2 * p) % 4)) for p in range(9)]
+
+    def y_echo(p: int, q: int, t_pos: list[Fraction], s_v: list[Fraction], r_v: list[Fraction]) -> Fraction:
+        return s_v[p] + 2 * abs(t_pos[p] - t_pos[q]) + r_v[q]
+
+    interior_recovered = 0
+    for j_st in range(1, 7):
+        k_st = j_st + 1
+        four_t = (
+            (y_echo(0, k_st, pos, s_del, r_del) - y_echo(0, j_st, pos, s_del, r_del))
+            + (y_echo(8, j_st, pos, s_del, r_del) - y_echo(8, k_st, pos, s_del, r_del))
+        )
+        if four_t != 4 * seg_times[j_st]:
+            raise AssertionError("Four-station delay cancellation failed")
+        interior_recovered += 1
+
+    # Boundary trade-off NG-M07 (shift T_{01} by +1/2, s_0 and r_0 by -1) + physically admissible global shift c = -1/3
+    # satisfying -min_p s_{p,b} = -1 <= c <= 0 = min_p r_{p,b} so all transformed delays remain >= 0:
+    pos_b = [pos[0]] + [p + Fraction(1, 2) for p in pos[1:]]
+    s_b = [s_del[0] - Fraction(1)] + s_del[1:]
+    r_b = [r_del[0] - Fraction(1)] + r_del[1:]
+    c_shift = Fraction(-1, 3)
+    s_g = [sv + c_shift for sv in s_b]
+    r_g = [rv - c_shift for rv in r_b]
+    if not (
+        all(sv >= 0 for sv in s_b)
+        and all(rv >= 0 for rv in r_b)
+        and all(sv >= 0 for sv in s_g)
+        and all(rv >= 0 for rv in r_g)
+    ):
+        raise AssertionError("Transformed station delays violated physical nonnegativity s'_p, r'_p >= 0")
+    for p in range(9):
+        for q in range(9):
+            if p != q and y_echo(p, q, pos, s_del, r_del) != y_echo(p, q, pos_b, s_g, r_g):
+                raise AssertionError("Boundary/global echo delay gauge invariance failed")
+
+    # Thin-sheet Z/G passive degeneracy vs active injection separation (Prop. 5(d))
+    t_pass_a = Fraction(1) / (Fraction(1) + Fraction(2 * 3, 2))
+    t_pass_b = Fraction(1) / (Fraction(1) + Fraction(3 * 2, 2))
+    u_act_a = -Fraction(2) * t_pass_a / Fraction(2)
+    z_rec = -2 * u_act_a / t_pass_a
+    g_rec = 2 * (Fraction(1) / t_pass_a - Fraction(1)) / z_rec
+    if not (t_pass_a == t_pass_b == Fraction(1, 4) and z_rec == Fraction(2) and g_rec == Fraction(3)):
+        raise AssertionError("Thin-sheet Z/G separation check failed")
 
     # Proposition 6: Certified rational 24 + 9 = 33-anchor configuration (SEED=212262, D=10^9)
     z_rows = _sample_certified_33_anchors()
@@ -857,8 +1294,6 @@ def verify_setkey_covering_and_seven_references(full_972888: bool = False) -> di
     rank_lift_l = _rank_exact([list(z_rows[i]) for i in left_idx])
     rank_lift_r = _rank_exact([list(z_rows[j]) for j in right_idx])
     s_lr_exact = [[mink_s(pts_p[i], pts_p[j]) for j in right_idx] for i in left_idx]
-    # Note: raw Wightman matrix W_{LR} = (-g_i g_j / (4 pi^2 s_{ij})) has rank 9, whereas the
-    # transformed reciprocal kernel K_{LR} = (s_{ij} / (g_i g_j)) shares rank(S_{LR}) == 6 (Prop. I.6).
     gains_l = [Fraction(2 + (i % 5), 3) for i in left_idx]
     gains_r = [Fraction(3 + (j % 4), 2) for j in right_idx]
     k_lr_exact = [
@@ -871,6 +1306,91 @@ def verify_setkey_covering_and_seven_references(full_972888: bool = False) -> di
     rank_sym6 = _rank_exact([[z_rows[i][a] * z_rows[i][b] for a, b in sym6_cols] for i in left_idx])
     if not (rank_lift_l == 6 and rank_lift_r == 6 and rank_s_lr == 6 and rank_k_lr == 6 and rank_sym6 == 20):
         raise AssertionError("Certified 33-anchor rank conditions [6, 6], rank(K_LR)=6, Sym_6=20 failed")
+
+    # Proposition 6(a): Exact rational reconstruction of all 528 squared intervals from K_LR + 7 references!
+    # Pick 6 independent right columns for X in R^{24x6} so K_LR = X Y^T
+    r_basis = next(
+        cols for cols in combinations(range(9), 6)
+        if _rank_exact([[k_lr_exact[i][c] for c in cols] for i in range(24)]) == 6
+    )
+    x_mat = [[k_lr_exact[i][c] for c in r_basis] for i in range(24)]
+    l_basis = next(
+        rows_sel for rows_sel in combinations(range(24), 6)
+        if _rank_exact([x_mat[r] for r in rows_sel]) == 6
+    )
+    x_sub_inv = _mat_inv_exact([x_mat[r] for r in l_basis])
+    # K_LR[l_basis, :] = X_sub * Y^T => Y^T = X_sub^{-1} * K_LR[l_basis, :]
+    yt_mat = _mat_mul_exact(x_sub_inv, [k_lr_exact[r] for r in l_basis])
+    y_mat = [[yt_mat[c][j] for c in range(6)] for j in range(9)]
+
+    # Solve rank-20 homogeneous system x_i Q x_i^T = 0 in Sym_6(Q) (21 unknowns, 1-dim nullspace)
+    quad_eqs = [
+        [
+            x_mat[i][a] * x_mat[i][b] * (1 if a == b else 2)
+            for a, b in sym6_cols
+        ]
+        for i in range(24)
+    ]
+    piv_map: dict[int, list[Fraction]] = {}
+    for row in quad_eqs:
+        cur = row[:]
+        for pcol in sorted(piv_map):
+            if cur[pcol] != 0:
+                fac = cur[pcol]
+                prow = piv_map[pcol]
+                cur = [cur[c] - fac * prow[c] for c in range(21)]
+        p_new = next((c for c in range(21) if cur[c] != 0), -1)
+        if p_new >= 0:
+            pv = cur[p_new]
+            piv_map[p_new] = [v / pv for v in cur]
+    if len(piv_map) != 20:
+        raise AssertionError("Expected rank-20 left null-quadric equations on X")
+    free_col = next(c for c in range(21) if c not in piv_map)
+    q_vec = [Fraction(0)] * 21
+    q_vec[free_col] = Fraction(1)
+    for pcol in sorted(piv_map, reverse=True):
+        prow = piv_map[pcol]
+        q_vec[pcol] = -sum((prow[c] * q_vec[c] for c in range(pcol + 1, 21)), Fraction(0))
+
+    q_sym = [[Fraction(0)] * 6 for _ in range(6)]
+    for idx_s, (a_i, b_i) in enumerate(sym6_cols):
+        q_sym[a_i][b_i] = q_sym[b_i][a_i] = q_vec[idx_s]
+    # Orient Q on the positive ray rho > 0 by checking one non-null left pair via Eq. (17) sign or q_k g_k > 0:
+    q_sym_inv = _mat_inv_exact(q_sym)
+    g_ll = _mat_mul_exact(_mat_mul_exact(x_mat, q_sym), [[x_mat[i][c] for i in range(24)] for c in range(6)])
+    g_rr = _mat_mul_exact(_mat_mul_exact(y_mat, q_sym_inv), [[y_mat[j][c] for j in range(9)] for c in range(6)])
+
+    def assemble_g_full(sign_q: int) -> list[list[Fraction]]:
+        gf = [[Fraction(0)] * 33 for _ in range(33)]
+        for i in range(24):
+            for i2 in range(24):
+                gf[i][i2] = sign_q * g_ll[i][i2]
+            for j in range(9):
+                gf[i][24 + j] = k_lr_exact[i][j]
+                gf[24 + j][i] = k_lr_exact[i][j]
+        for j in range(9):
+            for j2 in range(9):
+                gf[24 + j][24 + j2] = sign_q * g_rr[j][j2]
+        return gf
+
+    g_full = assemble_g_full(1)
+    u_ref = [[Fraction(1) / gains_l[r]] for r in l_basis]
+    g_tt_inv = _mat_inv_exact([[g_full[r][c] for c in l_basis] for r in l_basis])
+    q_all_rec = [v[0] for v in _mat_mul_exact([[g_full[i][c] for c in l_basis] for i in range(33)], _mat_mul_exact(g_tt_inv, u_ref))]
+    if q_all_rec[24] * gains_r[0] < 0:
+        g_full = assemble_g_full(-1)
+        g_tt_inv = _mat_inv_exact([[g_full[r][c] for c in l_basis] for r in l_basis])
+        q_all_rec = [v[0] for v in _mat_mul_exact([[g_full[i][c] for c in l_basis] for i in range(33)], _mat_mul_exact(g_tt_inv, u_ref))]
+
+    rho_inv = q_all_rec[24] * gains_r[0]
+    pairs_recovered_exact = 0
+    for i, j in combinations(range(33), 2):
+        s_rec = (rho_inv * g_full[i][j]) / (q_all_rec[i] * q_all_rec[j])
+        if s_rec != mink_s(pts_p[i], pts_p[j]):
+            raise AssertionError(f"7-reference exact interval recovery failed on ({i}, {j})")
+        pairs_recovered_exact += 1
+    if pairs_recovered_exact != 528:
+        raise AssertionError("Expected 528 recovered intervals")
 
     def verify_mixed_6set_exact(m_global: tuple[int, ...], check_all_cross_pairs: bool = False) -> Fraction:
         rows_m: list[list[Fraction]] = []
@@ -935,21 +1455,19 @@ def verify_setkey_covering_and_seven_references(full_972888: bool = False) -> di
                 raise AssertionError("Cross-kernel invariance on L x R failed in conformal counterworld")
         return max_ab
 
-    # Verify all 5 worst-case category maximizers from Referenzen.json + probe M=(11,19,24,25,27,30)
     worst_case_maximizers = [
-        (21, 26, 28, 29, 30, 31),  # 1 + 5
-        (1, 22, 24, 25, 26, 29),   # 2 + 4
-        (2, 11, 20, 28, 29, 31),   # 3 + 3 (global max < 0.002863 < 1/100)
-        (1, 6, 16, 17, 24, 29),    # 4 + 2
-        (6, 7, 10, 15, 23, 24),    # 5 + 1
-        (11, 19, 24, 25, 27, 30),  # R2 audit probe {L_11, L_19, R_0, R_1, R_3, R_6}
+        (21, 26, 28, 29, 30, 31),
+        (1, 22, 24, 25, 26, 29),
+        (2, 11, 20, 28, 29, 31),
+        (1, 6, 16, 17, 24, 29),
+        (6, 7, 10, 15, 23, 24),
+        (11, 19, 24, 25, 27, 30),
     ]
     max_certified_coeff = Fraction(0)
     for m_set in worst_case_maximizers:
         mc = verify_mixed_6set_exact(m_set, check_all_cross_pairs=True)
         max_certified_coeff = max(max_certified_coeff, mc)
 
-    # Exhaustively verify ALL 77 mixed 6-sets on the embedded 7 + 2 sub-block (L[:7], R[:2])
     mixed_sub_checked = 0
     for k_left in (4, 5):
         for l_sub in combinations(left_idx[:7], k_left):
@@ -959,7 +1477,6 @@ def verify_setkey_covering_and_seven_references(full_972888: bool = False) -> di
     if mixed_sub_checked != 77:
         raise AssertionError(f"Expected 77 mixed 6-sets on 7+2 sub-block, checked {mixed_sub_checked}")
 
-    # Verify one-sided 6-set global asymmetric dilation counterworld (M subset L or M subset R)
     s_true_00 = mink_s(pts_p[0], pts_p[24])
     s_scaled_00 = mink_s(
         tuple(2 * x for x in pts_p[0]),  # type: ignore[arg-type]
@@ -1007,20 +1524,24 @@ def verify_setkey_covering_and_seven_references(full_972888: bool = False) -> di
                                 n_cof[j_col] += wt * m_vals[5 - j_col] * ((-1) ** j_col)
                     d_abs = abs(n_cof[5])
                     a_max = max(abs(x) for x in n_cof[:5])
-                    # 100 * max(|a|, |b|) < 1 implies |a|<0.01, |b_mu|<0.01, |Q(p)-1|<0.01
-                    # => 1 + a + Q(center) > 0.989 > 0 and min(q_i), f_M > 0 across all 33 anchors!
                     if not (d_abs > 0 and 100 * a_max < d_abs):
                         raise AssertionError(f"Exact cofactor positivity bound failed on {s_tup}")
+                    ratio_ab = Fraction(a_max, d_abs)
+                    max_certified_coeff = max(max_certified_coeff, ratio_ab)
                     full_972888_checked += 1
         if full_972888_checked != 972888:
             raise AssertionError(f"Expected 972,888 mixed 6-sets, checked {full_972888_checked}")
 
     return {
         "five_state_uncovered_transient": uncovered_states,
+        "capacity128_primes_and_free_above64": [len(indecomposable_128), len(isolated_above_64)],
+        "echo_interior_segments_recovered": interior_recovered,
+        "thin_sheet_zg_separated": [int(z_rec), int(g_rec)],
         "certified_seed_and_scale": [212262, 10 ** 9],
         "certified_timelike_spacelike_pairs": [timelike_pairs, spacelike_pairs],
         "full_24x9_rank_K_LR": rank_k_lr,
         "full_24_left_null_quadric_sym6_rank": rank_sym6,
+        "seven_reference_528_intervals_recovered_exact": pairs_recovered_exact,
         "worst_case_mixed_coeff_lt_0_01": round(float(max_certified_coeff), 10),
         "embedded_7x2_all_mixed_6sets_verified": mixed_sub_checked,
         "one_sided_6set_scaling_counterworld_verified": one_sided_ok,
@@ -1028,8 +1549,18 @@ def verify_setkey_covering_and_seven_references(full_972888: bool = False) -> di
     }
 
 
+def _aspect_from_diff_stable(x_val: float) -> float:
+    """Piecewise cancellation-free positive root: (x + sqrt(x^2 + 4))/2 for x >= 0, 2/(sqrt(x^2 + 4) - x) for x < 0."""
+    hyp = math.hypot(x_val, 2.0)
+    if x_val >= 0.0:
+        return 0.5 * (x_val + hyp)
+    return 2.0 / (hyp - x_val)
+
+
 def verify_crossed_probes_and_crosstalk_gate() -> dict[str, Any]:
-    """Propositions 7 & 8: Coaxial blindness, 45-deg inversion, 1/2-Lipschitz, 22.5-deg crosstalk."""
+    """Propositions 7 & 8: Coaxial blindness, cancellation-free 45-deg inversion (incl. x=-2^28),
+    1/2-Lipschitz, 90-deg vs 22.5-deg crosstalk, and 512-perturbation E_q^meas & H^2 certificates.
+    """
     q_true = 2.4
     rho_true = 0.35
     lam_true = 1.7
@@ -1055,40 +1586,85 @@ def verify_crossed_probes_and_crosstalk_gate() -> dict[str, Any]:
     z225 = probe_z(g_mat, math.pi / 8.0, 0.0, 1.1, 2.2)
 
     x_rec = 2.0 * z45 / math.sqrt(1.0 + z0 ** 2)
-    q_rec = 0.5 * (x_rec + math.sqrt(x_rec ** 2 + 4.0))
+    q_rec = _aspect_from_diff_stable(x_rec)
     err_q = abs(q_rec - q_true)
     err_90 = abs(z90 + z0)
     null_no_crosstalk = abs(z225 - (z0 + z45) / math.sqrt(2.0))
     if max(err_q, err_90, null_no_crosstalk) > 1e-14:
         raise AssertionError("Crossed-probe exact reconstruction failed")
 
+    # Cancellation-free extreme negative x = -2^28 check (q_exact ~ 2^-28 > 0)
+    q_extreme = _aspect_from_diff_stable(-float(2 ** 28))
+    if not (q_extreme > 0.0 and abs(q_extreme * float(2 ** 28) - 1.0) < 1e-14):
+        raise AssertionError("Cancellation-free aspect inversion failed at x = -2^28")
+
     eps = 0.12
     g_hat_trace = (q_true + 1.0 / q_true) / math.sqrt(1.0 - rho_true ** 2)
     c_eps_obs = (
         probe_z(g_mat, math.pi / 8.0, eps, 1.1, 2.2)
-        - (probe_z(g_mat, 0.0, eps, 1.9, 0.6) + probe_z(g_mat, 0.0 + math.pi / 4.0, eps, 0.4, 3.1))
+        - (probe_z(g_mat, 0.0, eps, 1.9, 0.6) + probe_z(g_mat, math.pi / 4.0, eps, 0.4, 3.1))
         / math.sqrt(2.0)
     )
     c_eps_exact = (1.0 - math.sqrt(2.0)) * (eps / (1.0 - eps ** 2)) * g_hat_trace
     err_crosstalk = abs(c_eps_obs - c_eps_exact)
-    if err_crosstalk > 1e-14:
-        raise AssertionError(f"Crosstalk formula mismatch: {err_crosstalk}")
+    sum_90_0_eps = probe_z(g_mat, math.pi / 2.0, eps, 2.7, 1.3) + probe_z(g_mat, 0.0, eps, 1.9, 0.6)
+    err_90_eps = abs(sum_90_0_eps - (2.0 * eps / (1.0 - eps ** 2)) * g_hat_trace)
+    if max(err_crosstalk, err_90_eps) > 1e-14:
+        raise AssertionError(f"Crosstalk formula mismatch: {err_crosstalk}, {err_90_eps}")
 
     max_lip_ratio = 0.0
     for x1, x2 in ((-8.0, -3.5), (-1.2, 0.9), (0.0, 0.001), (2.5, 9.0)):
-        q1 = 0.5 * (x1 + math.sqrt(x1 * x1 + 4.0))
-        q2 = 0.5 * (x2 + math.sqrt(x2 * x2 + 4.0))
+        q1 = _aspect_from_diff_stable(x1)
+        q2 = _aspect_from_diff_stable(x2)
         ratio = abs(math.log(q2 / q1)) / abs(x2 - x1)
         max_lip_ratio = max(max_lip_ratio, ratio)
     if max_lip_ratio > 0.5 + 1e-15:
         raise AssertionError("1/2-Lipschitz log-aspect bound violated")
 
+    # Proposition 8: 128 regular geometries x 4 sign corners = 512 perturbations (delta = 1e-3)
+    delta_noise = 1e-3
+    certs_checked = 0
+    for idx_g in range(128):
+        q_g = 0.4 + 3.2 * ((idx_g % 16) / 15.0)
+        rho_g = -0.75 + 1.5 * ((idx_g // 16) / 7.0)
+        x_g = q_g - 1.0 / q_g
+        rho_rot_g = x_g / math.sqrt(x_g * x_g + 4.0 * (1.0 - rho_g * rho_g))
+        for s1 in (-1.0, 1.0):
+            for s2 in (-1.0, 1.0):
+                rho_hat = rho_g + s1 * delta_noise
+                rho_rot_hat = rho_rot_g + s2 * delta_noise
+                r1 = abs(rho_hat) + delta_noise
+                r2 = abs(rho_rot_hat) + delta_noise
+                if r1 >= 1.0 or r2 >= 1.0:
+                    raise AssertionError("Regularity margin violated in test grid")
+                x_hat = 2.0 * math.sqrt(1.0 - rho_hat * rho_hat) * rho_rot_hat / math.sqrt(1.0 - rho_rot_hat * rho_rot_hat)
+                q_hat = _aspect_from_diff_stable(x_hat)
+                e_x_meas = (
+                    2.0 * delta_noise / ((1.0 - r2 * r2) ** 1.5)
+                    + 2.0 * r1 * r2 * delta_noise / math.sqrt((1.0 - r1 * r1) * (1.0 - r2 * r2))
+                )
+                e_q_meas = 0.5 * e_x_meas
+                log_q_err = abs(math.log(q_hat / q_g))
+                cosh_true = (0.5 * (q_hat / q_g + q_g / q_hat) - rho_g * rho_hat) / math.sqrt(
+                    (1.0 - rho_g * rho_g) * (1.0 - rho_hat * rho_hat)
+                )
+                cosh_bound = (math.cosh(e_q_meas) - 1.0 + (1.0 - rho_hat * rho_hat) + abs(rho_hat) * delta_noise) / math.sqrt(
+                    (1.0 - rho_hat * rho_hat) * (1.0 - r1 * r1)
+                )
+                if log_q_err > e_q_meas + 1e-13 or cosh_true > cosh_bound + 1e-13:
+                    raise AssertionError("Proposition 8 data-driven certificate violated")
+                certs_checked += 1
+    if certs_checked != 512:
+        raise AssertionError("Expected 512 Proposition 8 certificate checks")
+
     return {
         "reconstructed_q_error": err_q,
+        "extreme_negative_x_2pow28_stable": True,
         "ninety_degree_redundancy_error": err_90,
         "zero_crosstalk_null_residual": null_no_crosstalk,
         "crosstalk_formula_error": err_crosstalk,
         "max_observed_lipschitz_ratio": round(max_lip_ratio, 10),
+        "prop8_512_certificates_verified": certs_checked,
     }
 
 

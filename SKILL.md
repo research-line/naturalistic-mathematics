@@ -1,6 +1,6 @@
 ---
 name: naturalistic-mathematics
-version: 2.0.0
+version: 2.1.0
 description: "Run deterministic pure-stdlib Python verifications, pytest SHA-256 fixture checks, and Lean 4 / leanchecker kernel replays for Naturalistic Mathematics Volumes I-VI (Operational Theory of Exchange Networks)."
 ---
 
